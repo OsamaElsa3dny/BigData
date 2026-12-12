@@ -1,0 +1,12 @@
+$ hdfs dfs -ls -R -h /bigdata_project
+drwxr-xr-x   - osamaelsa3dny supergroup          0 2026-12-12 20:40 /bigdata_project/lookup
+-rw-r--r--   1 osamaelsa3dny supergroup     12.0 K 2026-12-12 20:40 /bigdata_project/lookup/taxi_zone_lookup.csv
+drwxr-xr-x   - osamaelsa3dny supergroup          0 2026-12-12 20:40 /bigdata_project/outputs
+drwxr-xr-x   - osamaelsa3dny supergroup          0 2026-12-12 20:40 /bigdata_project/processed
+drwxr-xr-x   - osamaelsa3dny supergroup          0 2026-12-12 20:40 /bigdata_project/raw
+drwxr-xr-x   - osamaelsa3dny supergroup          0 2026-12-12 20:40 /bigdata_project/raw/csv
+-rw-r--r--   1 osamaelsa3dny supergroup    370.1 M 2026-12-12 20:40 /bigdata_project/raw/csv/yellow_tripdata_2025-01.csv
+drwxr-xr-x   - osamaelsa3dny supergroup          0 2026-12-12 20:40 /bigdata_project/raw/parquet
+-rw-r--r--   1 osamaelsa3dny supergroup     56.4 M 2026-12-12 20:40 /bigdata_project/raw/parquet/yellow_tripdata_2025-01.parquet
+drwxr-xr-x   - osamaelsa3dny supergroup          0 2026-12-12 20:40 /bigdata_project/sample
+-rw-r--r--   1 osamaelsa3dny supergroup      1.0 M 2026-12-12 20:40 /bigdata_project/sample/yellow_tripdata_2025-01_sample_10k.csv

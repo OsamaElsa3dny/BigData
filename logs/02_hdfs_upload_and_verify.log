@@ -1,0 +1,199 @@
+==============================================================================
+PHASE 1 (TEAM 1 / ROLE A) — HDFS UPLOAD & STORAGE VERIFICATION LOG
+Timestamp: 2026-12-12 18:40:05 UTC
+==============================================================================
+
+[0] ENSURE LOCAL HDFS DAEMONS ARE RUNNING
+Starting NameNode...
+ERROR: Cannot set priority of namenode process 136645
+Starting DataNode...
+ERROR: Cannot set priority of datanode process 136799
+Starting SecondaryNameNode...
+ERROR: Cannot set priority of secondarynamenode process 136946
+
+[1] HADOOP & JVM ENVIRONMENT
+$ hadoop version
+Hadoop 3.4.2
+Source code repository https://github.com/apache/hadoop.git -r 84e8b89ee2ebe6923691205b9e171badde7a495c
+Compiled by ahmarsu on 2025-08-20T10:30Z
+Compiled on platform linux-x86_64
+
+$ jps
+136946 SecondaryNameNode
+13186 
+13187 
+13094 
+136645 NameNode
+13096 
+137054 Jps
+136799 DataNode
+
+[2] HDFS SAFEMODE & CLUSTER REPORT
+$ hdfs dfsadmin -safemode wait
+Safe mode is OFF
+
+$ hdfs dfsadmin -report
+Configured Capacity: 493408342016 (459.52 GB)
+Present Capacity: 53860343808 (50.16 GB)
+DFS Remaining: 53860311040 (50.16 GB)
+DFS Used: 32768 (32 KB)
+DFS Used%: 0.00%
+Replicated Blocks:
+	Under replicated blocks: 0
+	Blocks with corrupt replicas: 0
+	Missing blocks: 0
+	Missing blocks (with replication factor 1): 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+Erasure Coded Block Groups: 
+	Low redundancy block groups: 0
+	Block groups with corrupt internal blocks: 0
+	Missing block groups: 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+
+-------------------------------------------------
+Live datanodes (1):
+
+Name: 127.0.0.1:9866 (localhost)
+Hostname: pop-os
+Decommission Status : Normal
+Configured Capacity: 493408342016 (459.52 GB)
+DFS Used: 32768 (32 KB)
+Non DFS Used: 414409003008 (385.95 GB)
+DFS Remaining: 53860311040 (50.16 GB)
+DFS Used%: 0.00%
+DFS Remaining%: 10.92%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+Cache Remaining%: 0.00%
+Xceivers: 0
+Last contact: Sat Dec 12 20:40:15 EET 2026
+Last Block Report: Sat Dec 12 20:40:09 EET 2026
+Num of Blocks: 0
+
+
+
+[3] CREATE HDFS DIRECTORY HIERARCHY
+$ hdfs dfs -mkdir -p /bigdata_project/raw/parquet /bigdata_project/raw/csv /bigdata_project/lookup /bigdata_project/sample /bigdata_project/processed /bigdata_project/outputs
+Created HDFS folders under /bigdata_project/
+
+[4] UPLOAD DATASET FILES TO HDFS
+$ hdfs dfs -put -f data/raw/yellow_tripdata_2025-01.parquet /bigdata_project/raw/parquet/
+$ hdfs dfs -put -f data/raw/yellow_tripdata_2025-01.csv /bigdata_project/raw/csv/
+$ hdfs dfs -put -f data/lookup/taxi_zone_lookup.csv /bigdata_project/lookup/
+$ hdfs dfs -put -f data/sample/yellow_tripdata_2025-01_sample_10k.csv /bigdata_project/sample/
+All 4 files uploaded to HDFS.
+
+[5] VERIFY HDFS DIRECTORY LISTING & DISK USAGE
+$ hdfs dfs -ls -R -h /bigdata_project
+drwxr-xr-x   - osamaelsa3dny supergroup          0 2026-12-12 20:40 /bigdata_project/lookup
+-rw-r--r--   1 osamaelsa3dny supergroup     12.0 K 2026-12-12 20:40 /bigdata_project/lookup/taxi_zone_lookup.csv
+drwxr-xr-x   - osamaelsa3dny supergroup          0 2026-12-12 20:40 /bigdata_project/outputs
+drwxr-xr-x   - osamaelsa3dny supergroup          0 2026-12-12 20:40 /bigdata_project/processed
+drwxr-xr-x   - osamaelsa3dny supergroup          0 2026-12-12 20:40 /bigdata_project/raw
+drwxr-xr-x   - osamaelsa3dny supergroup          0 2026-12-12 20:40 /bigdata_project/raw/csv
+-rw-r--r--   1 osamaelsa3dny supergroup    370.1 M 2026-12-12 20:40 /bigdata_project/raw/csv/yellow_tripdata_2025-01.csv
+drwxr-xr-x   - osamaelsa3dny supergroup          0 2026-12-12 20:40 /bigdata_project/raw/parquet
+-rw-r--r--   1 osamaelsa3dny supergroup     56.4 M 2026-12-12 20:40 /bigdata_project/raw/parquet/yellow_tripdata_2025-01.parquet
+drwxr-xr-x   - osamaelsa3dny supergroup          0 2026-12-12 20:40 /bigdata_project/sample
+-rw-r--r--   1 osamaelsa3dny supergroup      1.0 M 2026-12-12 20:40 /bigdata_project/sample/yellow_tripdata_2025-01_sample_10k.csv
+
+$ hdfs dfs -du -h -v /bigdata_project/raw /bigdata_project/lookup /bigdata_project/sample /bigdata_project/processed /bigdata_project/outputs
+SIZE     DISK_SPACE_CONSUMED_WITH_ALL_REPLICAS  FULL_PATH_NAME
+370.1 M  370.1 M                                /bigdata_project/raw/csv
+56.4 M   56.4 M                                 /bigdata_project/raw/parquet
+12.0 K   12.0 K                                 /bigdata_project/lookup/taxi_zone_lookup.csv
+1.0 M    1.0 M                                  /bigdata_project/sample/yellow_tripdata_2025-01_sample_10k.csv
+
+[6] VERIFY HDFS BLOCK ALLOCATION & HEALTH (FSCK)
+$ hdfs fsck /bigdata_project -files -blocks -locations
+Connecting to namenode via http://localhost:9870/fsck?ugi=osamaelsa3dny&files=1&blocks=1&locations=1&path=%2Fbigdata_project
+FSCK started by osamaelsa3dny (auth:SIMPLE) from /127.0.0.1 for path /bigdata_project at Sat Dec 12 20:40:26 EET 2026
+
+/bigdata_project <dir>
+/bigdata_project/lookup <dir>
+/bigdata_project/lookup/taxi_zone_lookup.csv 12331 bytes, replicated: replication=1, 1 block(s):  OK
+0. BP-161930066-192.168.1.3-1791829901260:blk_1073741829_1005 len=12331 Live_repl=1  [DatanodeInfoWithStorage[127.0.0.1:9866,DS-f6e0317a-c88f-4578-8086-ecd9d15f49f8,DISK]]
+
+/bigdata_project/outputs <dir>
+/bigdata_project/processed <dir>
+/bigdata_project/raw <dir>
+/bigdata_project/raw/csv <dir>
+/bigdata_project/raw/csv/yellow_tripdata_2025-01.csv 388095947 bytes, replicated: replication=1, 3 block(s):  OK
+0. BP-161930066-192.168.1.3-1791829901260:blk_1073741826_1002 len=134217728 Live_repl=1  [DatanodeInfoWithStorage[127.0.0.1:9866,DS-f6e0317a-c88f-4578-8086-ecd9d15f49f8,DISK]]
+1. BP-161930066-192.168.1.3-1791829901260:blk_1073741827_1003 len=134217728 Live_repl=1  [DatanodeInfoWithStorage[127.0.0.1:9866,DS-f6e0317a-c88f-4578-8086-ecd9d15f49f8,DISK]]
+2. BP-161930066-192.168.1.3-1791829901260:blk_1073741828_1004 len=119660491 Live_repl=1  [DatanodeInfoWithStorage[127.0.0.1:9866,DS-f6e0317a-c88f-4578-8086-ecd9d15f49f8,DISK]]
+
+/bigdata_project/raw/parquet <dir>
+/bigdata_project/raw/parquet/yellow_tripdata_2025-01.parquet 59158238 bytes, replicated: replication=1, 1 block(s):  OK
+0. BP-161930066-192.168.1.3-1791829901260:blk_1073741825_1001 len=59158238 Live_repl=1  [DatanodeInfoWithStorage[127.0.0.1:9866,DS-f6e0317a-c88f-4578-8086-ecd9d15f49f8,DISK]]
+
+/bigdata_project/sample <dir>
+/bigdata_project/sample/yellow_tripdata_2025-01_sample_10k.csv 1084921 bytes, replicated: replication=1, 1 block(s):  OK
+0. BP-161930066-192.168.1.3-1791829901260:blk_1073741830_1006 len=1084921 Live_repl=1  [DatanodeInfoWithStorage[127.0.0.1:9866,DS-f6e0317a-c88f-4578-8086-ecd9d15f49f8,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	1
+ Number of racks:		1
+ Total dirs:			8
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	448351437 B
+ Total files:	4
+ Total blocks (validated):	6 (avg. block size 74725239 B)
+ Minimally replicated blocks:	6 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	1
+ Average block replication:	1.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Sat Dec 12 20:40:26 EET 2026 in 15 milliseconds
+
+
+The filesystem under path '/bigdata_project' is HEALTHY
+
+[7] SAMPLE CONTENT & LINE COUNT VERIFICATION FROM HDFS
+$ hdfs dfs -cat /bigdata_project/lookup/taxi_zone_lookup.csv | head -n 6
+"LocationID","Borough","Zone","service_zone"
+1,"EWR","Newark Airport","EWR"
+2,"Queens","Jamaica Bay","Boro Zone"
+3,"Bronx","Allerton/Pelham Gardens","Boro Zone"
+4,"Manhattan","Alphabet City","Yellow Zone"
+5,"Staten Island","Arden Heights","Boro Zone"
+
+$ hdfs dfs -cat /bigdata_project/sample/yellow_tripdata_2025-01_sample_10k.csv | head -n 4
+VendorID,tpep_pickup_datetime,tpep_dropoff_datetime,passenger_count,trip_distance,RatecodeID,store_and_fwd_flag,PULocationID,DOLocationID,payment_type,fare_amount,extra,mta_tax,tip_amount,tolls_amount,improvement_surcharge,total_amount,congestion_surcharge,Airport_fee,cbd_congestion_fee
+2,2025-01-01 00:14:27,2025-01-01 00:20:01,3.0,0.52,1.0,N,244,244,2,7.2,1.0,0.5,0.0,0.0,1.0,9.7,0.0,0.0,0.0
+2,2025-01-01 00:37:00,2025-01-01 00:55:00,1.0,3.4,1.0,N,79,163,1,19.8,1.0,0.5,4.96,0.0,1.0,29.76,2.5,0.0,0.0
+2,2025-01-01 00:41:54,2025-01-01 00:55:25,1.0,2.32,1.0,N,79,229,1,14.2,1.0,0.5,2.0,0.0,1.0,21.2,2.5,0.0,0.0
+cat: Unable to write to output stream.
+
+$ hdfs dfs -cat /bigdata_project/raw/csv/yellow_tripdata_2025-01.csv | wc -l
+3475227
+
+HDFS upload & verification completed successfully.
+
+[8] CLEANLY STOPPING SESSION-STARTED HDFS DAEMONS (restart anytime via scripts/start_hdfs.sh)

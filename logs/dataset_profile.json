@@ -1,0 +1,267 @@
+{
+  "generated_at_utc": "2026-12-12 18:34:41 UTC",
+  "dataset_name": "NYC TLC Yellow Taxi Trip Records (January 2025) + Taxi Zone Lookup",
+  "urls": {
+    "landing_page": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+    "data_dictionary": "https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf",
+    "parquet": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-01.parquet",
+    "lookup_csv": "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv"
+  },
+  "files": {
+    "parquet": {
+      "relative_path": "data/raw/yellow_tripdata_2025-01.parquet",
+      "bytes": 59158238,
+      "mb": 56.42,
+      "sha256": "9af277e4c0d3f9deb30644da822981e1e7df6af58313170fd3aa8a474485488a"
+    },
+    "csv": {
+      "relative_path": "data/raw/yellow_tripdata_2025-01.csv",
+      "bytes": 388095947,
+      "mb": 370.12,
+      "lines": 3475227,
+      "sha256": "a573234e2b7f1666f682c0d0b68b36e9c0d0855d4dab63583b5554ee818f4e68"
+    },
+    "lookup": {
+      "relative_path": "data/lookup/taxi_zone_lookup.csv",
+      "bytes": 12331,
+      "kb": 12.04,
+      "rows": 265,
+      "sha256": "1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed"
+    },
+    "sample_10k": {
+      "relative_path": "data/sample/yellow_tripdata_2025-01_sample_10k.csv",
+      "bytes": 1084921,
+      "kb": 1059.49,
+      "lines": 10001,
+      "rows": 10000,
+      "seed": 42,
+      "sha256": "004adb99ec044341271ef97336c923c83508624083d8fba50cc7214a19e40182"
+    }
+  },
+  "dimensions": {
+    "total_rows": 3475226,
+    "total_columns": 20,
+    "num_row_groups": 4,
+    "csv_vs_parquet_ratio": 6.56
+  },
+  "thresholds": {
+    "min_500k_rows_pass": true,
+    "min_200mb_csv_pass": true,
+    "csv_row_count_matches_parquet": true,
+    "sample_10k_row_count_exact": true
+  },
+  "date_range": {
+    "pickup_min": "2024-12-31 20:47:55",
+    "pickup_max": "2025-02-01 00:00:44",
+    "dropoff_min": "2024-12-18 07:52:40",
+    "dropoff_max": "2025-02-01 23:44:11"
+  },
+  "schema": [
+    {
+      "name": "VendorID",
+      "arrow_type": "int32",
+      "spark_type": "int",
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    {
+      "name": "tpep_pickup_datetime",
+      "arrow_type": "timestamp[us]",
+      "spark_type": "timestamp",
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    {
+      "name": "tpep_dropoff_datetime",
+      "arrow_type": "timestamp[us]",
+      "spark_type": "timestamp",
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    {
+      "name": "passenger_count",
+      "arrow_type": "int64",
+      "spark_type": "bigint",
+      "null_count": 540149,
+      "null_pct": 15.5428
+    },
+    {
+      "name": "trip_distance",
+      "arrow_type": "double",
+      "spark_type": "double",
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    {
+      "name": "RatecodeID",
+      "arrow_type": "int64",
+      "spark_type": "bigint",
+      "null_count": 540149,
+      "null_pct": 15.5428
+    },
+    {
+      "name": "store_and_fwd_flag",
+      "arrow_type": "large_string",
+      "spark_type": "string",
+      "null_count": 540149,
+      "null_pct": 15.5428
+    },
+    {
+      "name": "PULocationID",
+      "arrow_type": "int32",
+      "spark_type": "int",
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    {
+      "name": "DOLocationID",
+      "arrow_type": "int32",
+      "spark_type": "int",
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    {
+      "name": "payment_type",
+      "arrow_type": "int64",
+      "spark_type": "bigint",
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    {
+      "name": "fare_amount",
+      "arrow_type": "double",
+      "spark_type": "double",
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    {
+      "name": "extra",
+      "arrow_type": "double",
+      "spark_type": "double",
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    {
+      "name": "mta_tax",
+      "arrow_type": "double",
+      "spark_type": "double",
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    {
+      "name": "tip_amount",
+      "arrow_type": "double",
+      "spark_type": "double",
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    {
+      "name": "tolls_amount",
+      "arrow_type": "double",
+      "spark_type": "double",
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    {
+      "name": "improvement_surcharge",
+      "arrow_type": "double",
+      "spark_type": "double",
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    {
+      "name": "total_amount",
+      "arrow_type": "double",
+      "spark_type": "double",
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    {
+      "name": "congestion_surcharge",
+      "arrow_type": "double",
+      "spark_type": "double",
+      "null_count": 540149,
+      "null_pct": 15.5428
+    },
+    {
+      "name": "Airport_fee",
+      "arrow_type": "double",
+      "spark_type": "double",
+      "null_count": 540149,
+      "null_pct": 15.5428
+    },
+    {
+      "name": "cbd_congestion_fee",
+      "arrow_type": "double",
+      "spark_type": "double",
+      "null_count": 0,
+      "null_pct": 0.0
+    }
+  ],
+  "quality_audit": {
+    "exact_duplicate_rows": 0,
+    "fare_amount_le_0": 145516,
+    "total_amount_le_0": 63596,
+    "trip_distance_le_0": 90893,
+    "trip_distance_gt_100": 162,
+    "passenger_count_eq_0": 24656,
+    "passenger_count_null": 540149,
+    "dropoff_before_pickup": 124,
+    "tip_amount_lt_0": 124,
+    "pickup_outside_jan_2025": 22,
+    "pu_id_in_lookup": 3475226,
+    "do_id_in_lookup": 3475226,
+    "pu_id_unknown_or_na_zone": 9521,
+    "do_id_unknown_or_na_zone": 24062,
+    "pu_match_pct": 100.0,
+    "do_match_pct": 100.0,
+    "pu_known_borough_pct": 99.73,
+    "do_known_borough_pct": 99.31
+  },
+  "numeric_stats": {
+    "passenger_count": {
+      "non_null_count": 2935077,
+      "min": 0.0,
+      "mean": 1.2979,
+      "median": 1.0,
+      "max": 9.0
+    },
+    "trip_distance": {
+      "non_null_count": 3475226,
+      "min": 0.0,
+      "mean": 5.8551,
+      "median": 1.67,
+      "max": 276423.57
+    },
+    "fare_amount": {
+      "non_null_count": 3475226,
+      "min": -900.0,
+      "mean": 17.0818,
+      "median": 12.11,
+      "max": 863372.12
+    },
+    "tip_amount": {
+      "non_null_count": 3475226,
+      "min": -86.0,
+      "mean": 2.9598,
+      "median": 2.45,
+      "max": 400.0
+    },
+    "total_amount": {
+      "non_null_count": 3475226,
+      "min": -901.0,
+      "mean": 25.6113,
+      "median": 19.95,
+      "max": 863380.37
+    }
+  },
+  "lookup_boroughs": [
+    "Bronx",
+    "Brooklyn",
+    "EWR",
+    "Manhattan",
+    "Queens",
+    "Staten Island",
+    "Unknown"
+  ]
+}

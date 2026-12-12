@@ -1,0 +1,9 @@
+$ jps
+136946 SecondaryNameNode
+13186 
+13187 
+13094 
+136645 NameNode
+13096 
+137054 Jps
+136799 DataNode

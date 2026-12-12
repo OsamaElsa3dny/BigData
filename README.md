@@ -1,0 +1,75 @@
+# Big Data Analytics Final Project — Phase 1 (Team 1 / Role A)
+
+Dataset acquisition, data quality verification, local HDFS storage setup, terminal execution logs, storage screenshots, and downstream handoff package using **NYC TLC Yellow Taxi Trip Records (January 2025)** and the **NYC Taxi Zone Lookup Table**.
+
+## Repository Structure
+
+```text
+Project/
+├── README.md
+├── requirements.txt
+├── .gitignore
+├── scripts/
+│   ├── 01_download_and_verify.py     # Checksums, schema/null/anomaly audit, CSV export, 10k sample
+│   ├── 02_upload_to_hdfs.sh          # Creates /bigdata_project/* in HDFS, uploads & verifies via fsck
+│   ├── 03_generate_screenshots.py    # Renders terminal & storage-overview PNGs from real logs
+│   ├── start_hdfs.sh                 # Starts local Hadoop 3.4.2 NameNode/DataNode/SecondaryNameNode
+│   └── stop_hdfs.sh                  # Stops local Hadoop daemons cleanly
+├── data/
+│   ├── raw/                          # Downloaded Parquet (56.42 MB) & exported CSV (370.12 MB) [gitignored]
+│   ├── lookup/taxi_zone_lookup.csv   # Official 265-zone lookup table (12.04 KB)
+│   └── sample/yellow_tripdata_2025-01_sample_10k.csv  # Reproducible 10,000-row sample (seed=42)
+├── logs/
+│   ├── 01_dataset_verification.log   # Full dataset verification & anomaly audit output
+│   ├── 02_hdfs_upload_and_verify.log # Full HDFS upload, ls, du, fsck, and wc -l transcript
+│   ├── dataset_profile.json          # Machine-readable dataset metrics
+│   └── sections/                     # Individual command outputs used for screenshots
+├── screenshots/
+│   ├── 01_hdfs_jps_and_report.png
+│   ├── 02_hdfs_directory_and_sizes.png
+│   ├── 03_hdfs_fsck_blocks.png
+│   └── 04_hdfs_storage_overview.png
+└── docs/
+    └── phase1a_handoff_notes.md      # Complete schema, audit & HDFS reference for Teams 1B–5
+```
+
+## Setup & Reproduction
+
+### 1. Python Environment
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+*(Or with `uv`: `uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt`)*
+
+### 2. Download, Verify, Convert CSV & Generate 10k Sample
+```bash
+.venv/bin/python scripts/01_download_and_verify.py --download
+```
+- Outputs: `data/raw/yellow_tripdata_2025-01.{parquet,csv}`, `data/lookup/taxi_zone_lookup.csv`, `data/sample/yellow_tripdata_2025-01_sample_10k.csv`, `logs/01_dataset_verification.log`, and `logs/dataset_profile.json`.
+
+### 3. Upload to Local HDFS (`Hadoop 3.4.2`, `hdfs://localhost:9000`) & Capture Logs
+```bash
+./scripts/02_upload_to_hdfs.sh
+```
+- Automatically ensures `NameNode`, `DataNode`, and `SecondaryNameNode` are running, waits for safemode exit, creates `/bigdata_project/{raw/parquet,raw/csv,lookup,sample,processed,outputs}`, uploads all 4 files, and verifies block health (`hdfs fsck`) and CSV line count (`3,475,227`).
+- To start/stop HDFS manually for downstream PySpark or Hadoop Streaming runs:
+  ```bash
+  ./scripts/start_hdfs.sh   # start daemons & leave running
+  ./scripts/stop_hdfs.sh    # stop daemons cleanly
+  ```
+
+### 4. Generate Storage Screenshots
+```bash
+.venv/bin/python scripts/03_generate_screenshots.py
+```
+
+## Verified Highlights
+- **Rows:** `3,475,226` (exceeds `500,000` minimum)
+- **Raw CSV Size:** `370.12 MB` across `3` HDFS blocks (`128 MB` block size; exceeds `200 MB` minimum)
+- **Raw Parquet Size:** `56.42 MB` (`6.56x` compression ratio vs CSV)
+- **Lookup Join Coverage:** `100.00%` of `PULocationID` and `DOLocationID` match `taxi_zone_lookup.csv` (`265` zones)
+- **HDFS Health:** `Status: HEALTHY` (`0` missing blocks, `0` corrupt blocks, `1` Live DataNode)
+
+See [docs/phase1a_handoff_notes.md](docs/phase1a_handoff_notes.md) for the full teammate handoff guide.

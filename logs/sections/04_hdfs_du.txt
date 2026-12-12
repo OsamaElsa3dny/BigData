@@ -1,0 +1,6 @@
+$ hdfs dfs -du -h -v /bigdata_project/raw /bigdata_project/lookup /bigdata_project/sample /bigdata_project/processed /bigdata_project/outputs
+SIZE     DISK_SPACE_CONSUMED_WITH_ALL_REPLICAS  FULL_PATH_NAME
+370.1 M  370.1 M                                /bigdata_project/raw/csv
+56.4 M   56.4 M                                 /bigdata_project/raw/parquet
+12.0 K   12.0 K                                 /bigdata_project/lookup/taxi_zone_lookup.csv
+1.0 M    1.0 M                                  /bigdata_project/sample/yellow_tripdata_2025-01_sample_10k.csv

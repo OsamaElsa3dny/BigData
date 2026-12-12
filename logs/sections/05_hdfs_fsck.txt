@@ -1,0 +1,64 @@
+$ hdfs fsck /bigdata_project -files -blocks -locations
+FSCK started by osamaelsa3dny (auth:SIMPLE) from /127.0.0.1 for path /bigdata_project at Sat Dec 12 20:40:26 EET 2026
+
+/bigdata_project <dir>
+/bigdata_project/lookup <dir>
+/bigdata_project/lookup/taxi_zone_lookup.csv 12331 bytes, replicated: replication=1, 1 block(s):  OK
+0. BP-161930066-192.168.1.3-1791829901260:blk_1073741829_1005 len=12331 Live_repl=1  [DatanodeInfoWithStorage[127.0.0.1:9866,DS-f6e0317a-c88f-4578-8086-ecd9d15f49f8,DISK]]
+
+/bigdata_project/outputs <dir>
+/bigdata_project/processed <dir>
+/bigdata_project/raw <dir>
+/bigdata_project/raw/csv <dir>
+/bigdata_project/raw/csv/yellow_tripdata_2025-01.csv 388095947 bytes, replicated: replication=1, 3 block(s):  OK
+0. BP-161930066-192.168.1.3-1791829901260:blk_1073741826_1002 len=134217728 Live_repl=1  [DatanodeInfoWithStorage[127.0.0.1:9866,DS-f6e0317a-c88f-4578-8086-ecd9d15f49f8,DISK]]
+1. BP-161930066-192.168.1.3-1791829901260:blk_1073741827_1003 len=134217728 Live_repl=1  [DatanodeInfoWithStorage[127.0.0.1:9866,DS-f6e0317a-c88f-4578-8086-ecd9d15f49f8,DISK]]
+2. BP-161930066-192.168.1.3-1791829901260:blk_1073741828_1004 len=119660491 Live_repl=1  [DatanodeInfoWithStorage[127.0.0.1:9866,DS-f6e0317a-c88f-4578-8086-ecd9d15f49f8,DISK]]
+
+/bigdata_project/raw/parquet <dir>
+/bigdata_project/raw/parquet/yellow_tripdata_2025-01.parquet 59158238 bytes, replicated: replication=1, 1 block(s):  OK
+0. BP-161930066-192.168.1.3-1791829901260:blk_1073741825_1001 len=59158238 Live_repl=1  [DatanodeInfoWithStorage[127.0.0.1:9866,DS-f6e0317a-c88f-4578-8086-ecd9d15f49f8,DISK]]
+
+/bigdata_project/sample <dir>
+/bigdata_project/sample/yellow_tripdata_2025-01_sample_10k.csv 1084921 bytes, replicated: replication=1, 1 block(s):  OK
+0. BP-161930066-192.168.1.3-1791829901260:blk_1073741830_1006 len=1084921 Live_repl=1  [DatanodeInfoWithStorage[127.0.0.1:9866,DS-f6e0317a-c88f-4578-8086-ecd9d15f49f8,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	1
+ Number of racks:		1
+ Total dirs:			8
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	448351437 B
+ Total files:	4
+ Total blocks (validated):	6 (avg. block size 74725239 B)
+ Minimally replicated blocks:	6 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	1
+ Average block replication:	1.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Sat Dec 12 20:40:26 EET 2026 in 15 milliseconds
+
+
+The filesystem under path '/bigdata_project' is HEALTHY

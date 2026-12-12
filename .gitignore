@@ -1,0 +1,14 @@
+# Virtual environment and Python cache
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# Large raw datasets (reproducible via scripts/01_download_and_verify.py)
+data/raw/*.parquet
+data/raw/*.csv
+
+# OS / editor artifacts
+.DS_Store
+*.swp

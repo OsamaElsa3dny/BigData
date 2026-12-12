@@ -1,0 +1,88 @@
+==============================================================================
+PHASE 1 (TEAM 1 / ROLE A) — DATASET ACQUISITION & VERIFICATION LOG
+Timestamp: 2026-12-12 18:34:41 UTC
+==============================================================================
+Landing Page   : https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+Data Dictionary: https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf
+Parquet URL    : https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-01.parquet
+Lookup URL     : https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv
+
+[1] SOURCE FILE CHECKSUMS & SIZES
+  - data/raw/yellow_tripdata_2025-01.parquet: 59,158,238 bytes (56.42 MB) | SHA-256: 9af277e4c0d3f9deb30644da822981e1e7df6af58313170fd3aa8a474485488a
+  - data/lookup/taxi_zone_lookup.csv: 12,331 bytes (12.04 KB) | SHA-256: 1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed
+
+[2] PARQUET SCHEMA & METADATA
+  - Total Rows       : 3,475,226
+  - Total Columns    : 20
+  - Row Groups       : 4
+  - Requirement >=500k rows: PASS (3,475,226 rows)
+
+[3] STREAMING PARQUET -> CSV CONVERSION, 10K SAMPLE & QUALITY AUDIT
+  - CSV Exported     : data/raw/yellow_tripdata_2025-01.csv
+    Size             : 388,095,947 bytes (370.12 MB)
+    Line Count       : 3,475,227 (header + 3,475,226 rows)
+    Row Match Check  : PASS
+    Requirement >=200 MB: PASS (370.12 MB)
+    Compression Ratio: 6.56x (CSV vs Parquet)
+    SHA-256          : a573234e2b7f1666f682c0d0b68b36e9c0d0855d4dab63583b5554ee818f4e68
+  - 10k Sample       : data/sample/yellow_tripdata_2025-01_sample_10k.csv (seed=42)
+    Size             : 1,084,921 bytes (1059.49 KB)
+    Line Count       : 10,001 (header + 10,000 rows)
+    SHA-256          : 004adb99ec044341271ef97336c923c83508624083d8fba50cc7214a19e40182
+
+[4] COLUMN SCHEMA & MISSING VALUE AUDIT
+  Column                   Arrow Type         Spark Type        Nulls   Null %
+  ----------------------------------------------------------------------------
+  VendorID                 int32              int                   0    0.00%
+  tpep_pickup_datetime     timestamp[us]      timestamp             0    0.00%
+  tpep_dropoff_datetime    timestamp[us]      timestamp             0    0.00%
+  passenger_count          int64              bigint          540,149   15.54%
+  trip_distance            double             double                0    0.00%
+  RatecodeID               int64              bigint          540,149   15.54%
+  store_and_fwd_flag       large_string       string          540,149   15.54%
+  PULocationID             int32              int                   0    0.00%
+  DOLocationID             int32              int                   0    0.00%
+  payment_type             int64              bigint                0    0.00%
+  fare_amount              double             double                0    0.00%
+  extra                    double             double                0    0.00%
+  mta_tax                  double             double                0    0.00%
+  tip_amount               double             double                0    0.00%
+  tolls_amount             double             double                0    0.00%
+  improvement_surcharge    double             double                0    0.00%
+  total_amount             double             double                0    0.00%
+  congestion_surcharge     double             double          540,149   15.54%
+  Airport_fee              double             double          540,149   15.54%
+  cbd_congestion_fee       double             double                0    0.00%
+
+[5] DATA QUALITY ANOMALIES & VERACITY SUMMARY
+  - Pickup Date Range         : 2024-12-31 20:47:55 to 2025-02-01 00:00:44
+  - Dropoff Date Range        : 2024-12-18 07:52:40 to 2025-02-01 23:44:11
+  - Exact Duplicate Rows      : 0 (0.0000%)
+  - fare_amount_le_0          : 145,516 (4.19%)
+  - total_amount_le_0         : 63,596 (1.83%)
+  - trip_distance_le_0        : 90,893 (2.62%)
+  - trip_distance_gt_100      : 162 (0.00%)
+  - passenger_count_eq_0      : 24,656 (0.71%)
+  - passenger_count_null      : 540,149 (15.54%)
+  - dropoff_before_pickup     : 124 (0.00%)
+  - tip_amount_lt_0           : 124 (0.00%)
+  - pickup_outside_jan_2025   : 22 (0.00%)
+
+[6] NUMERIC SUMMARY STATISTICS (RAW, PRE-CLEANING)
+  Column                    Min     Median       Mean          Max
+  ----------------------------------------------------------------
+  passenger_count          0.00       1.00       1.30         9.00
+  trip_distance            0.00       1.67       5.86    276423.57
+  fare_amount           -900.00      12.11      17.08    863372.12
+  tip_amount             -86.00       2.45       2.96       400.00
+  total_amount          -901.00      19.95      25.61    863380.37
+
+[7] TAXI ZONE LOOKUP JOIN VERIFICATION
+  - Lookup Rows (LocationIDs) : 265
+  - Unique Boroughs           : ['Bronx', 'Brooklyn', 'EWR', 'Manhattan', 'Queens', 'Staten Island', 'Unknown']
+  - PULocationID in Lookup    : 3,475,226/3,475,226 (100.0000%)
+  - DOLocationID in Lookup    : 3,475,226/3,475,226 (100.0000%)
+  - PU Known Borough (excl. Unknown/N/A): 99.73%
+  - DO Known Borough (excl. Unknown/N/A): 99.31%
+
+Verification completed successfully.
