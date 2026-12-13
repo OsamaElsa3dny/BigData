@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-Phase 1 (Team 1 / Role A) — Storage Screenshots & Visual Overview Generator.
+Phase 1 (Team 1 / Role A + Role B) — Storage Screenshots & Visual Overview Generator.
 
 Reads real terminal outputs from logs/sections/ and logs/dataset_profile.json to render:
   1. screenshots/01_hdfs_jps_and_report.png
   2. screenshots/02_hdfs_directory_and_sizes.png
   3. screenshots/03_hdfs_fsck_blocks.png
   4. screenshots/04_hdfs_storage_overview.png
+  5. screenshots/05_phase1_data_quality_profile.png
 """
 
 from __future__ import annotations
@@ -225,6 +226,108 @@ def render_storage_chart(profile: dict, fsck_text: str, out_path: Path) -> None:
     plt.close(fig)
 
 
+def render_data_quality_chart(profile: dict, out_path: Path) -> None:
+    total_rows = profile["dimensions"]["total_rows"]
+    schema = profile["schema"]
+    qa = profile["quality_audit"]
+
+    null_cols = [c for c in schema if c["null_count"] > 0]
+    complete_count = len(schema) - len(null_cols)
+
+    left_labels = [c["name"] for c in null_cols] + [f"{complete_count} Other Columns\n(0 nulls)"]
+    left_pcts = [c["null_pct"] for c in null_cols] + [0.0]
+    left_counts = [c["null_count"] for c in null_cols] + [0]
+    left_colors = ["#d95f02"] * len(null_cols) + ["#2ca02c"]
+
+    anomaly_specs = [
+        ("fare_amount <= 0", qa["fare_amount_le_0"]),
+        ("trip_distance <= 0", qa["trip_distance_le_0"]),
+        ("total_amount <= 0", qa["total_amount_le_0"]),
+        ("passenger_count == 0", qa["passenger_count_eq_0"]),
+        ("trip_distance > 100 mi", qa["trip_distance_gt_100"]),
+        ("dropoff < pickup", qa["dropoff_before_pickup"]),
+        ("tip_amount < 0", qa["tip_amount_lt_0"]),
+        ("pickup outside Jan 2025", qa["pickup_outside_jan_2025"]),
+    ]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 6.2), dpi=300)
+    fig.patch.set_facecolor("white")
+
+    # Panel 1: Missing Values
+    bars1 = ax1.barh(
+        left_labels[::-1],
+        left_pcts[::-1],
+        color=left_colors[::-1],
+        edgecolor="#222222",
+        linewidth=0.7,
+    )
+    ax1.set_xlabel("Missing Value Rate (%)", fontsize=11, fontweight="bold")
+    ax1.set_title("Schema Completeness & Co-Occurring Nulls", fontsize=12, fontweight="bold", pad=10)
+    ax1.set_xlim(0, 24.5)
+    ax1.grid(axis="x", linestyle=":", alpha=0.55)
+
+    for bar, pct, cnt in zip(bars1, left_pcts[::-1], left_counts[::-1]):
+        txt = f"{pct:.2f}% ({cnt:,})" if cnt > 0 else "0.00% (Complete)"
+        ax1.text(
+            bar.get_width() + 0.35,
+            bar.get_y() + bar.get_height() / 2,
+            txt,
+            va="center",
+            fontsize=9.2,
+            fontweight="bold",
+        )
+
+    ax1.annotate(
+        "All 540,149 null rows match\npayment_type = 0 (Flex Fare)",
+        xy=(15.54, 0.85),
+        xytext=(10.2, -0.18),
+        arrowprops={"arrowstyle": "->", "color": "#8c3b00", "lw": 1.3},
+        fontsize=9.0,
+        bbox={"boxstyle": "round,pad=0.35", "fc": "#fff5eb", "ec": "#d95f02"},
+    )
+
+    # Panel 2: Pre-Cleaning Veracity Anomalies (log scale for 22 .. 145,516 range)
+    anom_labels = [a[0] for a in anomaly_specs][::-1]
+    anom_counts = [a[1] for a in anomaly_specs][::-1]
+    anom_colors = ["#c0392b" if c >= 10_000 else "#e67e22" for c in anom_counts]
+
+    bars2 = ax2.barh(
+        anom_labels,
+        anom_counts,
+        color=anom_colors,
+        edgecolor="#222222",
+        linewidth=0.7,
+    )
+    ax2.set_xscale("log")
+    ax2.set_xlim(1, max(anom_counts) * 35)
+    ax2.set_xlabel("Affected Record Count (log scale)", fontsize=11, fontweight="bold")
+    ax2.set_title("Pre-Cleaning Data Veracity Anomalies", fontsize=12, fontweight="bold", pad=10)
+    ax2.grid(axis="x", linestyle=":", alpha=0.55)
+
+    for bar, cnt in zip(bars2, anom_counts):
+        pct = cnt / total_rows * 100.0
+        pct_str = f"{pct:.2f}%" if pct >= 0.01 else "<0.01%"
+        ax2.text(
+            bar.get_width() * 1.22,
+            bar.get_y() + bar.get_height() / 2,
+            f"{cnt:,} ({pct_str})",
+            va="center",
+            fontsize=9.2,
+            fontweight="bold",
+        )
+
+    fig.suptitle(
+        f"Phase 1 — NYC TLC Yellow Taxi (Jan 2025) Data Quality & Veracity Audit ({total_rows:,} Rows)",
+        fontsize=13.5,
+        fontweight="bold",
+        y=0.98,
+    )
+    plt.tight_layout(rect=[0, 0, 1, 0.93])
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=300)
+    plt.close(fig)
+
+
 def main() -> None:
     jps_txt = (SEC_DIR / "01_jps.txt").read_text(encoding="utf-8")
     report_txt = (SEC_DIR / "02_dfsadmin_report.txt").read_text(encoding="utf-8")
@@ -258,7 +361,12 @@ def main() -> None:
         fsck_txt,
         SCREENSHOT_DIR / "04_hdfs_storage_overview.png",
     )
-    print("Generated all 4 screenshots in", SCREENSHOT_DIR)
+
+    render_data_quality_chart(
+        profile,
+        SCREENSHOT_DIR / "05_phase1_data_quality_profile.png",
+    )
+    print("Generated all 5 screenshots in", SCREENSHOT_DIR)
 
 
 if __name__ == "__main__":

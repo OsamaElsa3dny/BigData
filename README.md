@@ -1,6 +1,6 @@
 # Big Data Analytics Final Project — Phase 1
 
-Dataset acquisition, data quality verification, local HDFS storage setup, terminal execution logs, storage screenshots, and downstream handoff package using **NYC TLC Yellow Taxi Trip Records (January 2025)** and the **NYC Taxi Zone Lookup Table**.
+Complete Phase 1 deliverables for **Team 1 (Roles A & B)**: dataset acquisition, data quality verification, local HDFS storage setup, terminal execution logs, storage & veracity screenshots, problem definition, analytical questions, Five Vs analysis, and downstream handoff package using **NYC TLC Yellow Taxi Trip Records (January 2025)** and the **NYC Taxi Zone Lookup Table**.
 
 ## Repository Structure
 
@@ -12,7 +12,7 @@ Project/
 ├── scripts/
 │   ├── 01_download_and_verify.py     # Checksums, schema/null/anomaly audit, CSV export, 10k sample
 │   ├── 02_upload_to_hdfs.sh          # Creates /bigdata_project/* in HDFS, uploads & verifies via fsck
-│   ├── 03_generate_screenshots.py    # Renders terminal & storage-overview PNGs from real logs
+│   ├── 03_generate_screenshots.py    # Renders terminal, HDFS overview & data quality PNGs
 │   ├── start_hdfs.sh                 # Starts local Hadoop 3.4.2 NameNode/DataNode/SecondaryNameNode
 │   └── stop_hdfs.sh                  # Stops local Hadoop daemons cleanly
 ├── data/
@@ -28,9 +28,12 @@ Project/
 │   ├── 01_hdfs_jps_and_report.png
 │   ├── 02_hdfs_directory_and_sizes.png
 │   ├── 03_hdfs_fsck_blocks.png
-│   └── 04_hdfs_storage_overview.png
+│   ├── 04_hdfs_storage_overview.png
+│   └── 05_phase1_data_quality_profile.png
 └── docs/
-    └── phase1a_handoff_notes.md      # Complete schema, audit & HDFS reference for Teams 1B–5
+    ├── phase1a_handoff_notes.md      # Technical schema, audit & HDFS paths for Teams 2–4
+    ├── phase1_report_section.md      # Complete Phase 1 (Role A + B) report chapter for Team 5
+    └── phase1_team5_bullets.md       # Executive bullet notes, verified numbers & figure captions
 ```
 
 ## Setup & Reproduction
@@ -60,16 +63,19 @@ pip install -r requirements.txt
   ./scripts/stop_hdfs.sh    # stop daemons cleanly
   ```
 
-### 4. Generate Storage Screenshots
+### 4. Generate Storage & Data Quality Visuals
 ```bash
 .venv/bin/python scripts/03_generate_screenshots.py
 ```
 
 ## Verified Highlights
-- **Rows:** `3,475,226` (exceeds `500,000` minimum)
+- **Rows:** `3,475,226` (exceeds `500,000` minimum by `6.95×`)
 - **Raw CSV Size:** `370.12 MB` across `3` HDFS blocks (`128 MB` block size; exceeds `200 MB` minimum)
-- **Raw Parquet Size:** `56.42 MB` (`6.56x` compression ratio vs CSV)
+- **Raw Parquet Size:** `56.42 MB` (`6.56×` compression ratio vs CSV)
 - **Lookup Join Coverage:** `100.00%` of `PULocationID` and `DOLocationID` match `taxi_zone_lookup.csv` (`265` zones)
 - **HDFS Health:** `Status: HEALTHY` (`0` missing blocks, `0` corrupt blocks, `1` Live DataNode)
 
-See [docs/phase1a_handoff_notes.md](docs/phase1a_handoff_notes.md) for the full teammate handoff guide.
+## Phase 1 Documentation
+- [docs/phase1_report_section.md](docs/phase1_report_section.md) — Full Phase 1 report prose (Problem Definition, 6 Analytical Questions, Dataset Audit, Five Vs, HDFS Architecture)
+- [docs/phase1_team5_bullets.md](docs/phase1_team5_bullets.md) — Short bullet notes, verified stats cheat-sheet, and figure captions for Team 5
+- [docs/phase1a_handoff_notes.md](docs/phase1a_handoff_notes.md) — Technical handoff paths and anomaly rules for Teams 2–4
