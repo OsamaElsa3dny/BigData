@@ -1,4 +1,4 @@
-# Big Data Analytics Final Project — Phase 1 (Team 1 / Role A)
+# Big Data Analytics Final Project — Phase 1
 
 Dataset acquisition, data quality verification, local HDFS storage setup, terminal execution logs, storage screenshots, and downstream handoff package using **NYC TLC Yellow Taxi Trip Records (January 2025)** and the **NYC Taxi Zone Lookup Table**.
 
