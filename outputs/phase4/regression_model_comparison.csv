@@ -1,0 +1,5 @@
+model_id,model_name,hyperparameters,train_rmse,test_rmse,test_mae,test_r2,within_2usd_pct,within_5usd_pct,train_seconds,inference_seconds,inference_rows_per_sec
+baseline_mean,Baseline (Train Mean Predictor),constant=$26.78,20.3115,20.2696,12.6946,-0.0,9.29,24.63,0.01,0.01,64706800.0
+linear_regression_elasticnet,Linear Regression (ElasticNet Tuned),"regParam=0.001, elasticNetParam=0.0, maxIter=100",5.1866,5.2234,2.612,0.9336,61.17,88.85,15.812,0.721,896906.4
+random_forest_regressor,Random Forest Regressor,"numTrees=30, maxDepth=10, subsamplingRate=0.75",4.3941,4.4092,2.1308,0.9527,67.95,91.9,48.046,1.816,356330.7
+gbt_regressor,Gradient-Boosted Tree Regressor (GBT),"maxIter=30, maxDepth=6, stepSize=0.1",4.4195,4.427,2.1192,0.9523,68.81,91.33,62.668,1.274,508034.1

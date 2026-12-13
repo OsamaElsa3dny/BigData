@@ -1,0 +1,11 @@
+PU_Zone,DO_Zone,trips,cbd_share_pct,cbd_fees
+Midtown Center,Upper East Side South,10280,99.6,7682.0
+Upper East Side South,Midtown Center,9042,98.8,6698.0
+Midtown Center,Upper East Side North,8808,99.5,6572.0
+Upper East Side North,Midtown Center,7151,98.2,5267.0
+Penn Station/Madison Sq West,Times Sq/Theatre District,7040,99.2,5239.0
+Upper East Side South,Midtown East,6999,95.9,5034.0
+Midtown East,Upper East Side South,6205,99.4,4624.0
+Penn Station/Madison Sq West,Midtown Center,6171,99.2,4591.0
+Times Sq/Theatre District,Penn Station/Madison Sq West,6043,99.4,4503.0
+Midtown Center,Union Sq,5760,99.6,4301.0

@@ -1,0 +1,243 @@
+{
+  "rows_before": 3475226,
+  "rows_after": 3241351,
+  "retention_pct": 93.27,
+  "nulls_before": {
+    "passenger_count": 540149,
+    "RatecodeID": 540149,
+    "store_and_fwd_flag": 540149,
+    "congestion_surcharge": 540149,
+    "Airport_fee": 540149
+  },
+  "waterfall": [
+    {
+      "rule": "Missing key fields",
+      "removed": 0
+    },
+    {
+      "rule": "Pickup outside Jan 2025",
+      "removed": 22
+    },
+    {
+      "rule": "Duration not 1-180 min",
+      "removed": 41488
+    },
+    {
+      "rule": "Distance not in (0, 100] mi",
+      "removed": 64507
+    },
+    {
+      "rule": "Fare not in (0, 500] $",
+      "removed": 127553
+    },
+    {
+      "rule": "Negative tip/surcharge/toll",
+      "removed": 101
+    },
+    {
+      "rule": "Total amount <= 0",
+      "removed": 14
+    },
+    {
+      "rule": "Speed > 80 mph",
+      "removed": 181
+    },
+    {
+      "rule": "Passengers > 6",
+      "removed": 8
+    },
+    {
+      "rule": "Invalid zone ID",
+      "removed": 0
+    },
+    {
+      "rule": "Exact duplicates",
+      "removed": 0
+    },
+    {
+      "rule": "Business-key duplicates",
+      "removed": 1
+    }
+  ],
+  "profile_before": {
+    "stage": "raw",
+    "rows": 3475226,
+    "trip_distance": {
+      "mean": 5.855,
+      "median": 1.67,
+      "p99": 19.51,
+      "min": 0.0,
+      "max": 276423.57
+    },
+    "fare_amount": {
+      "mean": 17.082,
+      "median": 12.12,
+      "p99": 72.84,
+      "min": -900.0,
+      "max": 863372.12
+    },
+    "tip_amount": {
+      "mean": 2.96,
+      "median": 2.45,
+      "p99": 17.19,
+      "min": -86.0,
+      "max": 400.0
+    },
+    "total_amount": {
+      "mean": 25.611,
+      "median": 19.95,
+      "p99": 102.92,
+      "min": -901.0,
+      "max": 863380.37
+    },
+    "duration_min": {
+      "mean": 15.018,
+      "median": 11.7,
+      "p99": 58.867,
+      "min": -51472.317,
+      "max": 5626.317
+    }
+  },
+  "profile_after": {
+    "stage": "cleaned",
+    "rows": 3241351,
+    "trip_distance": {
+      "mean": 3.174,
+      "median": 1.7,
+      "p99": 19.55,
+      "min": 0.01,
+      "max": 98.5
+    },
+    "fare_amount": {
+      "mean": 17.906,
+      "median": 12.8,
+      "p99": 70.2,
+      "min": 0.01,
+      "max": 500.0
+    },
+    "tip_amount": {
+      "mean": 3.121,
+      "median": 2.6,
+      "p99": 17.19,
+      "min": 0.0,
+      "max": 400.0
+    },
+    "total_amount": {
+      "mean": 26.772,
+      "median": 20.35,
+      "p99": 102.23,
+      "min": 1.01,
+      "max": 602.95
+    },
+    "duration_min": {
+      "mean": 14.715,
+      "median": 11.717,
+      "p99": 58.767,
+      "min": 1.0,
+      "max": 179.967
+    }
+  },
+  "iqr_outliers_flagged": {
+    "trip_distance": {
+      "q1": 1.02,
+      "q3": 3.15,
+      "lower_fence": -2.175,
+      "upper_fence": 6.345,
+      "outliers": 398744,
+      "outlier_pct": 12.3
+    },
+    "fare_amount": {
+      "q1": 8.6,
+      "q3": 19.8,
+      "lower_fence": -8.2,
+      "upper_fence": 36.6,
+      "outliers": 303090,
+      "outlier_pct": 9.35
+    },
+    "duration_min": {
+      "q1": 7.367,
+      "q3": 18.333,
+      "lower_fence": -9.083,
+      "upper_fence": 34.783,
+      "outliers": 182283,
+      "outlier_pct": 5.62
+    },
+    "tip_amount": {
+      "q1": 0.0,
+      "q3": 4.0,
+      "lower_fence": -6.0,
+      "upper_fence": 10.0,
+      "outliers": 166968,
+      "outlier_pct": 5.15
+    }
+  },
+  "statistics": {
+    "pearson_correlation": {
+      "trip_distance": {
+        "trip_distance": 1.0,
+        "duration_min": 0.801,
+        "fare_amount": 0.948,
+        "tip_amount": 0.558,
+        "total_amount": 0.933,
+        "speed_mph": 0.744
+      },
+      "duration_min": {
+        "trip_distance": 0.801,
+        "duration_min": 1.0,
+        "fare_amount": 0.828,
+        "tip_amount": 0.445,
+        "total_amount": 0.791,
+        "speed_mph": 0.328
+      },
+      "fare_amount": {
+        "trip_distance": 0.948,
+        "duration_min": 0.828,
+        "fare_amount": 1.0,
+        "tip_amount": 0.576,
+        "total_amount": 0.974,
+        "speed_mph": 0.644
+      },
+      "tip_amount": {
+        "trip_distance": 0.558,
+        "duration_min": 0.445,
+        "fare_amount": 0.576,
+        "tip_amount": 1.0,
+        "total_amount": 0.716,
+        "speed_mph": 0.4
+      },
+      "total_amount": {
+        "trip_distance": 0.933,
+        "duration_min": 0.791,
+        "fare_amount": 0.974,
+        "tip_amount": 0.716,
+        "total_amount": 1.0,
+        "speed_mph": 0.65
+      },
+      "speed_mph": {
+        "trip_distance": 0.744,
+        "duration_min": 0.328,
+        "fare_amount": 0.644,
+        "tip_amount": 0.4,
+        "total_amount": 0.65,
+        "speed_mph": 1.0
+      }
+    },
+    "skewness": {
+      "trip_distance": 3.147,
+      "duration_min": 2.497,
+      "fare_amount": 3.616,
+      "tip_amount": 4.805,
+      "total_amount": 3.395,
+      "speed_mph": 1.97
+    },
+    "kurtosis": {
+      "trip_distance": 14.042,
+      "duration_min": 10.674,
+      "fare_amount": 29.625,
+      "tip_amount": 143.992,
+      "total_amount": 22.102,
+      "speed_mph": 5.106
+    }
+  },
+  "elapsed_seconds": 62.2
+}

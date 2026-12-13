@@ -1,0 +1,52 @@
+feature_name,gbt_importance,rf_importance,lr_std_coefficient
+trip_distance,0.122531,0.033558,0.0
+ratecode_cat_ohe_99_Flex_Unknown,0.114736,0.222626,-0.173948
+hour_sin,0.108088,0.056237,0.0
+duration_min,0.099483,0.097653,-0.010448
+hour_cos,0.092666,0.023598,0.0
+fare_amount,0.086558,0.102368,0.0
+speed_mph,0.083377,0.035745,0.0
+passenger_count_imp,0.059761,0.014824,0.0
+vendor_cat_ohe_2_VeriFone,0.035928,0.026066,0.0
+PU_service_zone_ohe_Boro Zone,0.034293,0.054775,0.0
+is_post_cbd_rollout,0.024182,0.00324,0.0
+is_weekend,0.020421,0.006147,0.0
+PU_Borough_ohe_Queens,0.015828,0.006584,0.0
+DO_Borough_ohe_N/A,0.012019,0.005806,0.0
+DO_Borough_ohe_Brooklyn,0.008428,0.002948,0.0
+vendor_cat_ohe_1_CMT,0.008337,0.014629,0.0
+DO_service_zone_ohe_Airports,0.007409,0.003518,0.0
+is_same_borough,0.007347,0.006099,0.0
+DO_Borough_ohe_Manhattan,0.007329,0.006348,0.0
+PU_Borough_ohe_Manhattan,0.006621,0.019412,0.0
+DO_service_zone_ohe_Boro Zone,0.005933,0.029058,0.0
+PU_Borough_ohe_Brooklyn,0.005359,0.020796,0.0
+is_rush_hour,0.004942,0.006363,0.0
+PU_service_zone_ohe_Yellow Zone,0.004724,0.008735,0.0
+DO_Borough_ohe_Unknown,0.004717,0.000976,0.0
+DO_service_zone_ohe_Yellow Zone,0.00359,0.012033,0.0
+ratecode_cat_ohe_5_Negotiated,0.003416,0.001278,0.0
+ratecode_cat_ohe_1_Standard,0.003333,0.082607,0.0
+DO_Borough_ohe_Queens,0.003283,0.006573,0.0
+DO_Borough_ohe_EWR,0.002891,0.000488,0.0
+is_manhattan_core,0.001417,0.023723,0.0
+is_same_zone,0.001054,0.000362,0.0
+PU_Borough_ohe_Bronx,0.0,0.009873,0.0
+is_night_tariff,0.0,0.006241,0.0
+is_airport_trip,0.0,0.002398,0.0
+PU_service_zone_ohe___unknown,0.0,0.0,0.0
+PU_service_zone_ohe_N/A,0.0,0.000664,0.0
+PU_service_zone_ohe_Airports,0.0,0.022935,0.0
+DO_Borough_ohe___unknown,0.0,0.0,0.0
+DO_Borough_ohe_Bronx,0.0,0.001085,0.0
+PU_Borough_ohe___unknown,0.0,0.0,0.0
+PU_Borough_ohe_Unknown,0.0,0.0,0.0
+PU_Borough_ohe_N/A,0.0,0.0,0.0
+ratecode_cat_ohe_2_JFK,0.0,0.010657,0.0
+DO_service_zone_ohe___unknown,0.0,0.0,0.0
+DO_service_zone_ohe_EWR,0.0,0.004255,0.0
+DO_service_zone_ohe_N/A,0.0,0.001606,0.0
+ratecode_cat_ohe_4_Nassau_Westchester,0.0,0.002864,0.0
+ratecode_cat_ohe_3_Newark,0.0,0.00225,0.0
+ratecode_cat_ohe___unknown,0.0,0.0,0.0
+vendor_cat_ohe___unknown,0.0,0.0,0.0

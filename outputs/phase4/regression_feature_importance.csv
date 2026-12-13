@@ -1,0 +1,64 @@
+feature_idx,feature_name,gbt_importance,rf_importance,lr_std_coefficient,lr_abs_std_coefficient
+0,trip_distance,0.708349,0.420009,13.072895,13.072895
+1,duration_min,0.079846,0.142029,4.303816,4.303816
+29,DO_Borough_ohe_N/A,0.025293,0.011606,0.690074,0.690074
+46,ratecode_cat_ohe_99_Flex_Unknown,0.020936,0.009403,-3.698457,3.698457
+47,ratecode_cat_ohe_2_JFK,0.017908,0.004333,0.408024,0.408024
+53,payment_cat_ohe_1_Credit_Card,0.016884,0.006963,-0.303496,0.303496
+45,ratecode_cat_ohe_1_Standard,0.016682,0.015309,2.551253,2.551253
+2,speed_mph,0.011861,0.035748,-0.344182,0.344182
+8,is_rush_hour,0.010679,0.000382,0.670677,0.670677
+48,ratecode_cat_ohe_5_Negotiated,0.00912,0.004739,2.045624,2.045624
+5,hour_sin,0.008506,0.000664,-0.473931,0.473931
+14,is_manhattan_core,0.007423,0.00301,3.79548,3.79548
+40,DO_service_zone_ohe_Boro Zone,0.006955,0.004891,-0.329424,0.329424
+30,DO_Borough_ohe_EWR,0.006503,0.004521,0.492592,0.492592
+11,is_same_borough,0.006098,0.060645,1.052026,1.052026
+4,is_flex_fare_missing_meta,0.005077,0.001261,2.136788,2.136788
+13,is_airport_trip,0.003854,0.12736,3.280687,3.280687
+55,payment_cat_ohe_2_Cash,0.00371,0.001971,-1.597162,1.597162
+6,hour_cos,0.003634,0.000573,-0.142919,0.142919
+16,PU_Borough_ohe_Queens,0.003249,0.043219,1.929292,1.929292
+59,vendor_cat_ohe_2_VeriFone,0.002763,0.000281,0.097614,0.097614
+50,ratecode_cat_ohe_4_Nassau_Westchester,0.002689,0.004343,1.510511,1.510511
+35,PU_service_zone_ohe_Boro Zone,0.002224,0.002868,0.205555,0.205555
+10,is_post_cbd_rollout,0.0022,9.9e-05,0.197141,0.197141
+31,DO_Borough_ohe_Staten Island,0.002111,0.000149,0.226301,0.226301
+34,PU_service_zone_ohe_Airports,0.001897,0.065506,-1.206825,1.206825
+33,PU_service_zone_ohe_Yellow Zone,0.001728,0.000358,0.750927,0.750927
+27,DO_Borough_ohe_Bronx,0.001486,0.000144,0.378859,0.378859
+60,vendor_cat_ohe_1_CMT,0.001469,0.000187,-0.093373,0.093373
+26,DO_Borough_ohe_Brooklyn,0.001297,0.000316,0.922221,0.922221
+49,ratecode_cat_ohe_3_Newark,0.001153,0.00054,1.046952,1.046952
+24,DO_Borough_ohe_Manhattan,0.001029,0.00781,-0.992246,0.992246
+15,PU_Borough_ohe_Manhattan,0.001004,0.000762,-1.881226,1.881226
+17,PU_Borough_ohe_Brooklyn,0.000868,6.4e-05,0.348168,0.348168
+20,PU_Borough_ohe_N/A,0.000734,1e-06,0.150094,0.150094
+39,DO_service_zone_ohe_Yellow Zone,0.000688,0.001405,0.050443,0.050443
+7,is_weekend,0.000619,7.5e-05,-0.072381,0.072381
+18,PU_Borough_ohe_Bronx,0.000354,4e-05,-0.060667,0.060667
+42,DO_service_zone_ohe_N/A,0.000244,0.006884,0.395325,0.395325
+3,passenger_count_imp,0.00023,4.7e-05,0.051772,0.051772
+9,is_night_tariff,0.000217,0.000117,0.32939,0.32939
+41,DO_service_zone_ohe_Airports,0.00021,0.002052,0.272956,0.272956
+56,payment_cat_ohe_4_Dispute,0.000104,4.5e-05,-0.522438,0.522438
+12,is_same_zone,6.6e-05,0.000532,-0.089319,0.089319
+25,DO_Borough_ohe_Queens,3.6e-05,0.002335,0.1367,0.1367
+57,payment_cat_ohe_3_No_Charge,1.4e-05,2e-06,-0.276004,0.276004
+19,PU_Borough_ohe_Unknown,0.0,1.4e-05,0.115275,0.115275
+28,DO_Borough_ohe_Unknown,0.0,0.000119,-0.129173,0.129173
+23,PU_Borough_ohe___unknown,0.0,0.0,0.0,0.0
+21,PU_Borough_ohe_Staten Island,0.0,0.0,-0.045326,0.045326
+22,PU_Borough_ohe_EWR,0.0,0.0,0.017558,0.017558
+32,DO_Borough_ohe___unknown,0.0,0.0,0.0,0.0
+36,PU_service_zone_ohe_N/A,0.0,2e-05,0.14523,0.14523
+37,PU_service_zone_ohe_EWR,0.0,0.0,0.017558,0.017558
+38,PU_service_zone_ohe___unknown,0.0,0.0,0.0,0.0
+43,DO_service_zone_ohe_EWR,0.0,0.003577,0.492592,0.492592
+44,DO_service_zone_ohe___unknown,0.0,0.0,0.0,0.0
+51,ratecode_cat_ohe_6_Group,0.0,0.0,-0.001418,0.001418
+52,ratecode_cat_ohe___unknown,0.0,0.0,0.0,0.0
+54,payment_cat_ohe_0_Flex_Fare,0.0,0.000675,2.136788,2.136788
+58,payment_cat_ohe___unknown,0.0,0.0,0.0,0.0
+61,vendor_cat_ohe_9_Other_Vendor,0.0,0.0,-0.219176,0.219176
+62,vendor_cat_ohe___unknown,0.0,0.0,0.0,0.0

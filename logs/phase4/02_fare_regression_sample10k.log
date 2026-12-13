@@ -1,0 +1,52 @@
+====================================================================================
+PHASE 4 (TEAM 4) — MLLIB TRIP TOTAL FARE REGRESSION PIPELINE (ANSWERING Q6)
+Timestamp    : 2026-12-13 20:52:49 UTC
+Mode         : sample
+Spark Version: 4.3.0
+Leakage Check: PASS (22 verified non-leaking input cols)
+====================================================================================
+
+[1] LOADED CLEANED DATASET: C:\Users\nadaa\OneDrive\Desktop\BigData\data\processed\yellow_tripdata_2025-01_mllib_sample10k.parquet (9,340 rows)
+
+[2] FITTING MLLIB FEATURE PIPELINE STRICTLY ON TRAINING SPLIT (80%, seed=42)
+  - Train Rows               : 7,541 (80.74%)
+  - Test Rows                : 1,799 (19.26%)
+  - Train-Only Median Imputed passenger_count: 1.00
+  - Assembled Vector Dim     : 59 features (15 numeric + 44 OHE)
+  - Feature Prep & Cache Time: 3.58s
+
+[3] BASELINE MEAN PREDICTOR ($26.98) -> Test RMSE=$19.8771 | MAE=$12.6776 | R2=-0.0002
+
+[4] TRAINING ALGORITHM 1: ELASTICNET LINEAR REGRESSION (TrainValidationSplit 3x3 Grid)
+  - Best Params: regParam=0.1, elasticNetParam=0.0 | Train Time=3.39s
+  - Train RMSE=$4.6815 | Test RMSE=$5.4418 | Test MAE=$2.6450 | Test R2=0.9250 | Within $5=88.83%
+
+[5] TRAINING ALGORITHM 2: RANDOM FOREST REGRESSOR (numTrees=20, maxDepth=8)
+  - Train Time=1.41s | Train RMSE=$5.1693 | Test RMSE=$5.7609 | Test MAE=$2.7257 | Test R2=0.9160 | Within $5=88.22%
+
+[6] TRAINING ALGORITHM 3: GRADIENT-BOOSTED TREE REGRESSOR (maxIter=20, maxDepth=5)
+  - Train Time=4.30s | Train RMSE=$4.7490 | Test RMSE=$5.6685 | Test MAE=$2.8698 | Test R2=0.9187 | Within $5=86.99%
+
+[7] WINNING REGRESSION MODEL: linear_regression_elasticnet (Test RMSE=$5.4418)
+
+[8] TOP 10 FEATURES (GBT IMPORTANCE VS RF IMPORTANCE VS STANDARDIZED LR COEF)
+ feature_idx                          feature_name  gbt_importance  rf_importance  lr_std_coefficient  lr_abs_std_coefficient
+           0                         trip_distance        0.630761       0.365062           13.212581               13.212581
+          46         ratecode_cat_ohe_5_Negotiated        0.076792       0.000000            2.066004                2.066004
+           1                          duration_min        0.062462       0.207051            4.597311                4.597311
+          27                    DO_Borough_ohe_N/A        0.039016       0.024166            0.878179                0.878179
+           2                             speed_mph        0.024302       0.026717            0.079337                0.079337
+          44                ratecode_cat_ohe_2_JFK        0.015468       0.020647            0.324116                0.324116
+          37         DO_service_zone_ohe_Boro Zone        0.013487       0.010361           -0.390755                0.390755
+          47 ratecode_cat_ohe_4_Nassau_Westchester        0.012874       0.003470            1.752799                1.752799
+           5                              hour_sin        0.011022       0.001575           -0.447625                0.447625
+          28                    DO_Borough_ohe_EWR        0.010235       0.003164            0.444094                0.444094
+
+[10] FINAL REGRESSION MODEL COMPARISON TABLE
+                    model_id                            model_name                                hyperparameters  train_rmse  test_rmse  test_mae  test_r2  within_2usd_pct  within_5usd_pct  train_seconds  inference_seconds  inference_rows_per_sec
+               baseline_mean       Baseline (Train Mean Predictor)                                constant=$26.98     20.9242    19.8771   12.6776  -0.0002             8.78            23.57          0.010              0.010                179900.0
+linear_regression_elasticnet  Linear Regression (ElasticNet Tuned) regParam=0.1, elasticNetParam=0.0, maxIter=100      4.6815     5.4418    2.6450   0.9250            61.20            88.83          3.393              0.116                 15519.1
+     random_forest_regressor               Random Forest Regressor  numTrees=20, maxDepth=8, subsamplingRate=0.75      5.1693     5.7609    2.7257   0.9160            60.03            88.22          1.411              0.139                 12915.6
+               gbt_regressor Gradient-Boosted Tree Regressor (GBT)           maxIter=20, maxDepth=5, stepSize=0.1      4.7490     5.6685    2.8698   0.9187            57.20            86.99          4.301              0.113                 15932.0
+
+Completed Phase 4 Fare Regression pipeline in 36.72s.

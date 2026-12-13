@@ -1,0 +1,77 @@
+{
+  "generated_utc": "2026-12-13 20:55:25 UTC",
+  "mode": "full",
+  "spark_version": "4.3.0",
+  "input_source": "C:\\Users\\nadaa\\OneDrive\\Desktop\\BigData\\data\\raw\\yellow_tripdata_2025-01.parquet",
+  "lookup_source": "C:\\Users\\nadaa\\OneDrive\\Desktop\\BigData\\data\\lookup\\taxi_zone_lookup.csv",
+  "output_parquet": "C:\\Users\\nadaa\\OneDrive\\Desktop\\BigData\\data\\processed\\yellow_tripdata_2025-01_mllib.parquet",
+  "raw_rows": 3475226,
+  "cleaned_rows": 3232635,
+  "removed_rows": 242591,
+  "retention_pct": 93.0194,
+  "cleaning_waterfall": [
+    {
+      "step": "1. Non-null core timestamps/zones/amounts",
+      "before": 3475226,
+      "removed": 0,
+      "remaining": 3475226
+    },
+    {
+      "step": "2. Strict January 2025 pickup window",
+      "before": 3475226,
+      "removed": 22,
+      "remaining": 3475204
+    },
+    {
+      "step": "3. Valid trip duration [1, 180] min",
+      "before": 3475204,
+      "removed": 41488,
+      "remaining": 3433716
+    },
+    {
+      "step": "4. Valid trip distance (0, 100] miles",
+      "before": 3433716,
+      "removed": 64507,
+      "remaining": 3369209
+    },
+    {
+      "step": "5. Valid monetary ranges (fare, total, tip, tolls)",
+      "before": 3369209,
+      "removed": 127668,
+      "remaining": 3241541
+    },
+    {
+      "step": "6. Plausible average speed [0.5, 100] mph",
+      "before": 3241541,
+      "removed": 8906,
+      "remaining": 3232635
+    },
+    {
+      "step": "7. Valid TLC LocationIDs [1, 265]",
+      "before": 3232635,
+      "removed": 0,
+      "remaining": 3232635
+    }
+  ],
+  "before_vs_after_cleaning": {
+    "raw_mean_trip_distance_mi": 5.8551,
+    "clean_mean_trip_distance_mi": 3.1828,
+    "clean_median_trip_distance_mi": 1.7,
+    "raw_mean_fare_usd": 17.0818,
+    "clean_mean_fare_usd": 17.9051,
+    "clean_median_fare_usd": 12.8,
+    "raw_mean_total_usd": 25.6113,
+    "clean_mean_total_usd": 26.781,
+    "clean_median_total_usd": 20.35,
+    "clean_mean_duration_min": 14.7112,
+    "clean_mean_speed_mph": 11.3577
+  },
+  "mllib_cohort_summary": {
+    "null_passenger_count_for_train_imputer": 427723,
+    "credit_card_trips": 2418553,
+    "credit_card_generous_tip_rate": 0.7652,
+    "post_cbd_rollout_share": 0.8946,
+    "airport_corridor_share": 0.085
+  },
+  "elapsed_seconds": 34.2237
+}

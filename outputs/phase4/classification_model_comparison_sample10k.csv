@@ -1,0 +1,4 @@
+model_id,model_name,hyperparameters,train_seconds,inference_seconds,auc_roc,auc_pr,accuracy,f1_weighted,precision_pos,recall_pos
+logistic_regression,Logistic Regression (tuned),"regParam=0.1, elasticNetParam=0.5",11.692,0.133,0.5927,0.8213,0.7754,0.6877,0.7728,1.0
+random_forest,Random Forest Classifier,"numTrees=20, maxDepth=8",1.291,0.128,0.5901,0.8189,0.7746,0.6884,0.773,0.998
+gbt,GBT Classifier,"maxIter=20, maxDepth=5",4.135,0.119,0.5985,0.8227,0.7716,0.6924,0.7744,0.9892

@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import resource
 import sys
 import time
 from pathlib import Path
@@ -40,6 +39,10 @@ DTYPES = {
 
 
 def peak_rss_mb() -> float:
+    if sys.platform == "win32":  # `resource` is POSIX-only; psutil reports the Windows peak working set
+        import psutil
+        return psutil.Process().memory_info().peak_wset / (1024.0 * 1024.0)
+    import resource
     usage = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     # macOS reports ru_maxrss in bytes; Linux reports in kilobytes
     if sys.platform == "darwin":

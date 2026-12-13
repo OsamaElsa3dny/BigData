@@ -1,0 +1,5 @@
+PySpark DataFrame task reading from HDFS (same input as the Hadoop Streaming job)
+$ run_pyspark_df_task('hdfs://localhost:9000/bigdata_project/raw/csv/yellow_tripdata_2025-01.csv', 'outputs/phase3/hdfs_run/pyspark_df_hdfs_full.csv')
+RESULT {'engine': 'pyspark_df', 'input': 'hdfs://localhost:9000/bigdata_project/raw/csv/yellow_tripdata_2025-01.csv', 'output': 'outputs\\phase3\\hdfs_run\\pyspark_df_hdfs_full.csv', 'valid_trips': 3253672, 'active_zones': 259, 'total_revenue': 87234133.41, 'compute_seconds': 5.392, 'elapsed_seconds': 22.8349}
+Comparison with Hadoop Streaming on HDFS: 259 vs 259 zones, trip counts identical, max |revenue diff| = $0.000000
+spark.stop() called inside run_pyspark_df_task (finally block)

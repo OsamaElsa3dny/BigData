@@ -1,0 +1,69 @@
+{
+  "generated_utc": "2026-12-13 20:54:29 UTC",
+  "task": "Generous tip (>=20%) classification on credit-card trips",
+  "mode": "sample",
+  "spark_version": "4.3.0",
+  "cohort_rows": 6977,
+  "train_rows": 5646,
+  "test_rows": 1331,
+  "positive_rate": 0.7621,
+  "majority_baseline_accuracy": 0.7621,
+  "feature_dimension": 51,
+  "leakage_audit": {
+    "task": "Q3_Generous_Tip_Classification",
+    "leakage_check_passed": true,
+    "num_input_feature_columns": 21,
+    "verified_excluded_columns": [
+      "is_generous_tip",
+      "payment_cat",
+      "payment_type",
+      "tip_amount",
+      "tip_pct",
+      "total_amount"
+    ],
+    "overlapping_leaky_columns": []
+  },
+  "winning_model_id": "gbt",
+  "models": [
+    {
+      "model_id": "logistic_regression",
+      "model_name": "Logistic Regression (tuned)",
+      "hyperparameters": "regParam=0.1, elasticNetParam=0.5",
+      "train_seconds": 11.692,
+      "inference_seconds": 0.133,
+      "auc_roc": 0.5927,
+      "auc_pr": 0.8213,
+      "accuracy": 0.7754,
+      "f1_weighted": 0.6877,
+      "precision_pos": 0.7728,
+      "recall_pos": 1.0
+    },
+    {
+      "model_id": "random_forest",
+      "model_name": "Random Forest Classifier",
+      "hyperparameters": "numTrees=20, maxDepth=8",
+      "train_seconds": 1.291,
+      "inference_seconds": 0.128,
+      "auc_roc": 0.5901,
+      "auc_pr": 0.8189,
+      "accuracy": 0.7746,
+      "f1_weighted": 0.6884,
+      "precision_pos": 0.773,
+      "recall_pos": 0.998
+    },
+    {
+      "model_id": "gbt",
+      "model_name": "GBT Classifier",
+      "hyperparameters": "maxIter=20, maxDepth=5",
+      "train_seconds": 4.135,
+      "inference_seconds": 0.119,
+      "auc_roc": 0.5985,
+      "auc_pr": 0.8227,
+      "accuracy": 0.7716,
+      "f1_weighted": 0.6924,
+      "precision_pos": 0.7744,
+      "recall_pos": 0.9892
+    }
+  ],
+  "elapsed_seconds": 43.136
+}

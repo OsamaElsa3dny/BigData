@@ -1,0 +1,59 @@
+====================================================================================
+PHASE 4 (TEAM 4) — MLLIB TRIP TOTAL FARE REGRESSION PIPELINE (ANSWERING Q6)
+Timestamp    : 2026-12-13 20:55:43 UTC
+Mode         : full
+Spark Version: 4.3.0
+Leakage Check: PASS (22 verified non-leaking input cols)
+====================================================================================
+
+[1] LOADED CLEANED DATASET: C:\Users\nadaa\OneDrive\Desktop\BigData\data\processed\yellow_tripdata_2025-01_mllib.parquet (3,232,635 rows)
+
+[2] FITTING MLLIB FEATURE PIPELINE STRICTLY ON TRAINING SPLIT (80%, seed=42)
+  - Train Rows               : 2,585,567 (79.98%)
+  - Test Rows                : 647,068 (20.02%)
+  - Train-Only Median Imputed passenger_count: 1.00
+  - Assembled Vector Dim     : 63 features (15 numeric + 48 OHE)
+  - Feature Prep & Cache Time: 37.84s
+
+[3] BASELINE MEAN PREDICTOR ($26.78) -> Test RMSE=$20.2696 | MAE=$12.6946 | R2=-0.0000
+
+[4] TRAINING ALGORITHM 1: ELASTICNET LINEAR REGRESSION (TrainValidationSplit 3x3 Grid)
+  - Best Params: regParam=0.001, elasticNetParam=0.0 | Train Time=15.81s
+  - Train RMSE=$5.1866 | Test RMSE=$5.2234 | Test MAE=$2.6120 | Test R2=0.9336 | Within $5=88.85%
+
+[5] TRAINING ALGORITHM 2: RANDOM FOREST REGRESSOR (numTrees=30, maxDepth=10)
+  - Train Time=48.05s | Train RMSE=$4.3941 | Test RMSE=$4.4092 | Test MAE=$2.1308 | Test R2=0.9527 | Within $5=91.90%
+
+[6] TRAINING ALGORITHM 3: GRADIENT-BOOSTED TREE REGRESSOR (maxIter=30, maxDepth=6)
+  - Train Time=62.67s | Train RMSE=$4.4195 | Test RMSE=$4.4270 | Test MAE=$2.1192 | Test R2=0.9523 | Within $5=91.33%
+
+[7] WINNING REGRESSION MODEL: random_forest_regressor (Test RMSE=$4.4092)
+
+[8] TOP 10 FEATURES (GBT IMPORTANCE VS RF IMPORTANCE VS STANDARDIZED LR COEF)
+ feature_idx                     feature_name  gbt_importance  rf_importance  lr_std_coefficient  lr_abs_std_coefficient
+           0                    trip_distance        0.708349       0.420009           13.072895               13.072895
+           1                     duration_min        0.079846       0.142029            4.303816                4.303816
+          29               DO_Borough_ohe_N/A        0.025293       0.011606            0.690074                0.690074
+          46 ratecode_cat_ohe_99_Flex_Unknown        0.020936       0.009403           -3.698457                3.698457
+          47           ratecode_cat_ohe_2_JFK        0.017908       0.004333            0.408024                0.408024
+          53    payment_cat_ohe_1_Credit_Card        0.016884       0.006963           -0.303496                0.303496
+          45      ratecode_cat_ohe_1_Standard        0.016682       0.015309            2.551253                2.551253
+           2                        speed_mph        0.011861       0.035748           -0.344182                0.344182
+           8                     is_rush_hour        0.010679       0.000382            0.670677                0.670677
+          48    ratecode_cat_ohe_5_Negotiated        0.009120       0.004739            2.045624                2.045624
+
+[9] MULTI-SIZE MLLIB TRAINING SCALABILITY & LEARNING CURVE (10k -> FULL TRAIN)
+  - Train Slice 10k        (   10,000 rows) | LR:  0.26s (RMSE=$5.3333, R2=0.9308) | GBT:  4.86s (RMSE=$5.7046, R2=0.9208)
+  - Train Slice 100k       (  100,000 rows) | LR:  0.22s (RMSE=$5.2517, R2=0.9329) | GBT:  7.58s (RMSE=$4.7900, R2=0.9442)
+  - Train Slice 500k       (  500,000 rows) | LR:  0.58s (RMSE=$5.2328, R2=0.9334) | GBT: 21.73s (RMSE=$4.6595, R2=0.9472)
+  - Train Slice 1M         (1,000,000 rows) | LR:  1.10s (RMSE=$5.2281, R2=0.9335) | GBT: 35.71s (RMSE=$4.5787, R2=0.9490)
+  - Train Slice full_train (2,585,567 rows) | LR:  1.16s (RMSE=$5.2234, R2=0.9336) | GBT: 43.39s (RMSE=$4.5433, R2=0.9498)
+
+[10] FINAL REGRESSION MODEL COMPARISON TABLE
+                    model_id                            model_name                                  hyperparameters  train_rmse  test_rmse  test_mae  test_r2  within_2usd_pct  within_5usd_pct  train_seconds  inference_seconds  inference_rows_per_sec
+               baseline_mean       Baseline (Train Mean Predictor)                                  constant=$26.78     20.3115    20.2696   12.6946  -0.0000             9.29            24.63          0.010              0.010              64706800.0
+linear_regression_elasticnet  Linear Regression (ElasticNet Tuned) regParam=0.001, elasticNetParam=0.0, maxIter=100      5.1866     5.2234    2.6120   0.9336            61.17            88.85         15.812              0.721                896906.4
+     random_forest_regressor               Random Forest Regressor   numTrees=30, maxDepth=10, subsamplingRate=0.75      4.3941     4.4092    2.1308   0.9527            67.95            91.90         48.046              1.816                356330.7
+               gbt_regressor Gradient-Boosted Tree Regressor (GBT)             maxIter=30, maxDepth=6, stepSize=0.1      4.4195     4.4270    2.1192   0.9523            68.81            91.33         62.668              1.274                508034.1
+
+Completed Phase 4 Fare Regression pipeline in 356.95s.

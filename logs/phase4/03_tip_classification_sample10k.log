@@ -1,0 +1,41 @@
+====================================================================================
+PHASE 4 (TEAM 4) — MLLIB GENEROUS-TIP CLASSIFICATION (CREDIT-CARD TRIPS)
+Timestamp    : 2026-12-13 20:54:03 UTC
+Mode         : sample | Spark 4.3.0
+Leakage Check: PASS (21 input columns)
+====================================================================================
+
+[1] CREDIT-CARD COHORT: 6,977 trips | generous-tip (>=20%) rate = 76.21%
+[2] SPLIT: train=5,646 test=1,331 | feature dim=51 | majority-class baseline accuracy=76.21%
+
+[3] LOGISTIC REGRESSION (TrainValidationSplit grid on AUC-ROC)
+  - Logistic Regression: AUC-ROC=0.5927 AUC-PR=0.8213 Acc=0.7754 F1=0.6877 | best regParam=0.1 enet=0.5 | 11.7s
+
+[4] RANDOM FOREST CLASSIFIER
+  - Random Forest Classifier: AUC-ROC=0.5901 AUC-PR=0.8189 Acc=0.7746 F1=0.6884 P+=0.7730 R+=0.9980 | train 1.3s
+
+[5] GBT CLASSIFIER
+  - GBT Classifier: AUC-ROC=0.5985 AUC-PR=0.8227 Acc=0.7716 F1=0.6924 P+=0.7744 R+=0.9892 | train 4.1s
+
+[6] WINNING CLASSIFIER BY AUC-ROC: gbt
+
+[7] TOP 10 FEATURES
+                    feature_name  gbt_importance  rf_importance  lr_std_coefficient
+                   trip_distance        0.122531       0.033558            0.000000
+ratecode_cat_ohe_99_Flex_Unknown        0.114736       0.222626           -0.173948
+                        hour_sin        0.108088       0.056237            0.000000
+                    duration_min        0.099483       0.097653           -0.010448
+                        hour_cos        0.092666       0.023598            0.000000
+                     fare_amount        0.086558       0.102368            0.000000
+                       speed_mph        0.083377       0.035745            0.000000
+             passenger_count_imp        0.059761       0.014824            0.000000
+       vendor_cat_ohe_2_VeriFone        0.035928       0.026066            0.000000
+   PU_service_zone_ohe_Boro Zone        0.034293       0.054775            0.000000
+
+[8] FINAL CLASSIFICATION COMPARISON
+           model_id                  model_name                   hyperparameters  train_seconds  inference_seconds  auc_roc  auc_pr  accuracy  f1_weighted  precision_pos  recall_pos
+logistic_regression Logistic Regression (tuned) regParam=0.1, elasticNetParam=0.5         11.692              0.133   0.5927  0.8213    0.7754       0.6877         0.7728      1.0000
+      random_forest    Random Forest Classifier           numTrees=20, maxDepth=8          1.291              0.128   0.5901  0.8189    0.7746       0.6884         0.7730      0.9980
+                gbt              GBT Classifier            maxIter=20, maxDepth=5          4.135              0.119   0.5985  0.8227    0.7716       0.6924         0.7744      0.9892
+
+Completed tip classification in 43.14s.

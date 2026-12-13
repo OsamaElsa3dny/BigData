@@ -1,0 +1,11 @@
+dimension,segment,test_trips,mean_actual_usd,mean_pred_usd,rmse_usd,mae_usd,within_5usd_pct
+Geography / Corridor,Manhattan Core (Non-Airport),576687,21.95,21.94,3.2436,1.7259,95.27
+Geography / Corridor,Airport Corridor (JFK/LGA/EWR),54917,77.34,77.29,10.0565,5.8123,60.59
+Geography / Corridor,Outer-Borough Local,15464,27.33,28.08,7.8736,4.1548,77.48
+CBD Congestion Policy,Post-Jan 5 CBD Fee Active,578915,26.61,26.53,4.2751,2.0804,92.29
+CBD Congestion Policy,Pre-Jan 5 Baseline (Jan 1-4),68153,28.22,28.93,5.4164,2.5587,88.61
+Payment Category,1_Credit_Card,484425,27.87,27.77,4.2288,1.9959,93.05
+Payment Category,0_Flex_Fare,80855,23.06,23.1,5.0698,3.336,82.64
+Payment Category,2_Cash,72843,23.69,24.18,4.3791,1.6258,94.76
+Payment Category,4_Dispute,6685,27.72,28.83,7.4767,2.6389,90.26
+Payment Category,3_No_Charge,2260,24.15,25.97,5.4852,2.6907,89.65

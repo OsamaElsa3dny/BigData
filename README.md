@@ -1,6 +1,39 @@
-# Big Data Analytics Final Project — Phase 1
+# Big Data Analytics Final Project — NYC Yellow Taxi (January 2025)
 
-Complete Phase 1 deliverables for **Team 1 (Roles A & B)**: dataset acquisition, data quality verification, local HDFS storage setup, terminal execution logs, storage & veracity screenshots, problem definition, analytical questions, Five Vs analysis, and downstream handoff package using **NYC TLC Yellow Taxi Trip Records (January 2025)** and the **NYC Taxi Zone Lookup Table**.
+End-to-end big-data pipeline on the **NYC TLC Yellow Taxi Trip Records, January 2025** (3,475,226 trips, 370 MB CSV) and the **Taxi Zone Lookup Table**:
+HDFS storage → PySpark cleaning & Spark SQL EDA → Hadoop Streaming MapReduce vs Pandas / PySpark RDD / PySpark DataFrame benchmarks → Spark MLlib.
+
+## Deliverables at a glance
+
+| Requirement | Where |
+|---|---|
+| Report (PDF, 12 pages) | `docs/BDA_Final_Report.pdf` (source `docs/final_report.md`; team names in `docs/team_members.md`; build with `python scripts/build_report.py`) |
+| Phase 1 — problem, questions, dataset URL, Five Vs, HDFS | `scripts/01_*`, `scripts/02_upload_to_hdfs.sh`, `logs/`, `screenshots/0*.png`, `notebooks/phase1_dataset_and_hdfs.ipynb` |
+| Phase 2 — PySpark cleaning, Spark SQL EDA, visualisations | `scripts/04_pyspark_cleaning_eda.py`, `notebooks/phase2_cleaning_eda.ipynb`, `outputs/phase2/`, `screenshots/phase2/`, `logs/phase2/` |
+| Phase 3 — Hadoop Streaming (`mapper.py`, `combiner.py`, `reducer.py`) vs Pandas / RDD / DataFrame | `scripts/phase3/`, `notebooks/phase3_mapreduce_vs_spark.ipynb`, `outputs/phase3/`, `logs/phase3/` |
+| Phase 4 — MLlib (regression + classification, 3 algorithms each) | `scripts/phase4/`, `notebooks/phase4_mllib.ipynb`, `outputs/phase4/`, `logs/phase4/` |
+| Insights & recommendations | Report Section 5; per-phase write-ups in `docs/phase*_report_section.md` |
+| Executed notebooks, logs, `spark.stop()`, libraries & setup | `notebooks/` (all executed), `logs/`, `requirements.txt`, this README; checked by `scripts/phase3/verify_integration.py` |
+
+**Requirements:** Python 3.11+ with `requirements.txt`; PySpark 4.x needs a full **JDK 17 or 21** (set `JAVA_HOME` or unzip a JDK into `.tools/`, auto-discovered); Hadoop 3.4.x for the HDFS / Hadoop Streaming steps; Chrome or Edge to print the report PDF.
+
+### Run everything (after the dataset download in step 2 below)
+```bash
+python scripts/04_pyspark_cleaning_eda.py                 # Phase 2 (add --hdfs to read/write HDFS)
+python scripts/phase3/run_hadoop_streaming_hdfs.py --upload   # Phase 3 MapReduce on HDFS, full data (Windows: add --wrapper <env .cmd>)
+./scripts/phase3/run_hadoop_streaming.sh --hdfs           # same on Linux/macOS (bash runner)
+python scripts/phase3/run_benchmarks.py                   # Phase 3 four-engine benchmark
+python scripts/phase4/prepare_mllib_dataset.py && python scripts/phase4/train_fare_regression.py && python scripts/phase4/train_tip_classifier.py
+python scripts/build_notebooks.py --execute               # Phase 1-3 notebooks (executed)
+python scripts/phase4/build_notebook.py --execute         # Phase 4 notebook (executed)
+python scripts/build_report.py                            # final PDF report
+python scripts/phase3/verify_integration.py --zip         # all checks + submission zip
+```
+Windows (PowerShell): use `.\.venv\Scripts\python.exe` in place of `python`.
+
+---
+
+## Phase 1 (Team 1)
 
 ## Repository Structure
 
@@ -82,6 +115,21 @@ pip install -r requirements.txt
 
 ---
 
+## Phase 2 (Team 2) — PySpark Cleaning, Preprocessing & Spark SQL EDA
+
+`scripts/04_pyspark_cleaning_eda.py` (also run cell by cell in `notebooks/phase2_cleaning_eda.ipynb`):
+- **Cleaning (PySpark DataFrames):** keeps & flags the 15.54 % flex-fare null block (median/zero imputation), standardises inconsistent codes, applies 10 domain rules as a single-pass waterfall, removes exact and business-key duplicates, flags (keeps) IQR outliers → **3,241,351 rows (93.27 %)**, written to `data/processed/yellow_tripdata_2025-01_clean.parquet` (or HDFS `/bigdata_project/processed/` with `--hdfs`).
+- **Feature engineering & joins:** duration, speed, hour/weekday/time band, tip %, fare per mile, airport / CBD flags, broadcast join to zone names.
+- **Spark SQL EDA:** 19 queries (aggregations, filters, joins, window functions, percentiles) answering Q1–Q4 → `outputs/phase2/eda_*.csv`, `outputs/phase2/cleaning_summary.json`.
+- **12 figures** in `screenshots/phase2/`; log in `logs/phase2/04_pyspark_cleaning_eda.log`; write-up in `docs/phase2_report_section.md`.
+
+```bash
+python scripts/04_pyspark_cleaning_eda.py            # full data (~70 s on 12 cores)
+python scripts/04_pyspark_cleaning_eda.py --sample   # 10k sample
+```
+
+---
+
 ## Phase 3 (Team 3) — MapReduce, Multi-Engine Benchmarks & Integration
 
 All four processing engines execute the **exact same pickup-zone revenue and trip-count aggregation** (Answering **Q5**) across 5 deterministic input sizes (`10k`, `100k`, `500k`, `1M`, `3.48M` rows) with verified `$0.000000` cross-engine discrepancy (`3,253,672` valid trips across `259` active pickup zones, `$87,234,133.41` total revenue).
@@ -109,3 +157,34 @@ All four processing engines execute the **exact same pickup-zone revenue and tri
 # 3. Verify all integration gates & build submission zip
 .venv/bin/python scripts/phase3/verify_integration.py --zip
 ```
+
+---
+
+## Phase 4 (Team 4) — Advanced Analytics: Machine Learning with PySpark MLlib
+
+Track: **MLlib**. Two tasks on the cleaned January 2025 data (3,232,635 trips): **fare regression** (Q6) and **generous-tip classification** (Q3), each comparing 3 algorithms on one identical 80/20 split with leakage guards.
+
+| Task | Best model | Key result |
+|---|---|---|
+| Fare regression | Random Forest | RMSE $4.41, R² 0.953 (Linear Reg. $5.22, GBT $4.43, mean baseline $20.27) |
+| Tip classification | GBT | AUC-ROC 0.627, accuracy 78.1% vs 76.5% majority baseline (weak: tipping is not explained by trip features) |
+
+### Phase 4 Files
+- `scripts/phase4/spark_utils.py` — Spark/JDK discovery, portable Parquet write, leakage assertion
+- `scripts/phase4/prepare_mllib_dataset.py` — distributed cleaning waterfall, broadcast zone joins, feature engineering (`--sample` / `--hdfs` / `--download-if-missing`)
+- `scripts/phase4/train_fare_regression.py` — Imputer/StringIndexer/OHE/Assembler/Scaler pipeline; LinearRegression (tuned), RandomForest, GBT; subgroup analysis; scaling curve
+- `scripts/phase4/train_tip_classifier.py` — LogisticRegression (tuned), RandomForest, GBT classifiers (AUC-ROC/PR, F1, confusion matrix)
+- `scripts/phase4/generate_charts.py`, `scripts/phase4/build_notebook.py` — charts and executed notebook `notebooks/phase4_mllib.ipynb`
+- `outputs/phase4/`, `logs/phase4/`, `screenshots/phase4/`, `docs/phase4_report_section.md`, `docs/phase4_team5_bullets.md`
+
+### Reproduce Phase 4
+PySpark 4.x needs a **full JDK 17/21 with `jdk.incubator.vector`** (e.g. Temurin 21). Either set `JAVA_HOME` or unzip a JDK into `.tools/` (auto-discovered).
+```bash
+python scripts/phase4/prepare_mllib_dataset.py --download-if-missing
+python scripts/phase4/train_fare_regression.py
+python scripts/phase4/train_tip_classifier.py
+python scripts/phase4/generate_charts.py
+python scripts/phase4/build_notebook.py --execute
+python scripts/phase3/verify_integration.py        # all-phase integration check
+```
+Windows (PowerShell): use `.\.venv\Scripts\python.exe` in place of `python`.

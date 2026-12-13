@@ -1,0 +1,259 @@
+==============================================================================
+PHASE 3 - HADOOP STREAMING MAPREDUCE ON HDFS
+started 2026-12-13 23:39:54 | python 3.12.2 | win32
+==============================================================================
+$ hadoop version
+Hadoop 3.3.6
+$ hdfs getconf -confKey fs.defaultFS
+hdfs://localhost:9000
+
+[2] HDFS STORAGE EVIDENCE
+$ hdfs dfs -ls -R -h /bigdata_project
+drwxr-xr-x   - Nada supergroup          0 2026-12-13 23:38 /bigdata_project/lookup
+-rw-r--r--   1 Nada supergroup     12.0 K 2026-12-13 23:38 /bigdata_project/lookup/taxi_zone_lookup.csv
+drwxr-xr-x   - Nada supergroup          0 2026-12-13 23:39 /bigdata_project/outputs
+drwxr-xr-x   - Nada supergroup          0 2026-12-13 23:39 /bigdata_project/outputs/mr_test
+-rw-r--r--   1 Nada supergroup          0 2026-12-13 23:39 /bigdata_project/outputs/mr_test/_SUCCESS
+-rw-r--r--   1 Nada supergroup     11.6 K 2026-12-13 23:39 /bigdata_project/outputs/mr_test/part-00000
+drwxr-xr-x   - Nada supergroup          0 2026-12-13 23:38 /bigdata_project/processed
+drwxr-xr-x   - Nada supergroup          0 2026-12-13 23:38 /bigdata_project/raw
+drwxr-xr-x   - Nada supergroup          0 2026-12-13 23:38 /bigdata_project/raw/csv
+-rw-r--r--   1 Nada supergroup    370.1 M 2026-12-13 23:38 /bigdata_project/raw/csv/yellow_tripdata_2025-01.csv
+drwxr-xr-x   - Nada supergroup          0 2026-12-13 23:38 /bigdata_project/raw/parquet
+-rw-r--r--   1 Nada supergroup     56.4 M 2026-12-13 23:38 /bigdata_project/raw/parquet/yellow_tripdata_2025-01.parquet
+drwxr-xr-x   - Nada supergroup          0 2026-12-13 23:38 /bigdata_project/sample
+-rw-r--r--   1 Nada supergroup      1.0 M 2026-12-13 23:38 /bigdata_project/sample/yellow_tripdata_2025-01_sample_10k.csv
+$ hdfs dfs -du -h -v /bigdata_project/raw
+SIZE     DISK_SPACE_CONSUMED_WITH_ALL_REPLICAS  FULL_PATH_NAME
+370.1 M  370.1 M                                /bigdata_project/raw/csv
+56.4 M   56.4 M                                 /bigdata_project/raw/parquet
+$ hdfs fsck /bigdata_project/raw/csv/yellow_tripdata_2025-01.csv -files -blocks
+/bigdata_project/raw/csv/yellow_tripdata_2025-01.csv 388095947 bytes, replicated: replication=1, 3 block(s):  OK
+0. BP-1559261080-192.168.1.7-1797197891997:blk_1073741825_1001 len=134217728 Live_repl=1
+1. BP-1559261080-192.168.1.7-1797197891997:blk_1073741826_1002 len=134217728 Live_repl=1
+2. BP-1559261080-192.168.1.7-1797197891997:blk_1073741827_1003 len=119660491 Live_repl=1
+Status: HEALTHY
+ Number of data-nodes:	1
+ Total size:	388095947 B
+ Total blocks (validated):	3 (avg. block size 129365315 B)
+ Minimally replicated blocks:	3 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Total size:	0 B
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+
+[3] HADOOP STREAMING JOBS (input and output in HDFS)
+
+=== JOB 10k: input hdfs://localhost:9000/bigdata_project/sample/yellow_tripdata_2025-01_sample_10k.csv | combiner=on ===
+$ hadoop jar C:\hadoop-3.3.6\hadoop-3.3.6\share\hadoop\tools\lib\hadoop-streaming-3.3.6.jar -D mapreduce.framework.name=local -D mapreduce.job.name=Phase3_ZoneRevenue_10k -D mapreduce.job.reduces=1 -mapper C:/Users/nadaa/OneDrive/Desktop/BigData/.venv/Scripts/python.exe C:/Users/nadaa/OneDrive/Desktop/BigData/scripts/phase3/mapper.py -combiner C:/Users/nadaa/OneDrive/Desktop/BigData/.venv/Scripts/python.exe C:/Users/nadaa/OneDrive/Desktop/BigData/scripts/phase3/combiner.py -reducer C:/Users/nadaa/OneDrive/Desktop/BigData/.venv/Scripts/python.exe C:/Users/nadaa/OneDrive/Desktop/BigData/scripts/phase3/reducer.py -input /bigdata_project/sample/yellow_tripdata_2025-01_sample_10k.csv -output /bigdata_project/outputs/phase3_mr_10k
+  2026-12-13 23:40:04,976 INFO mapred.FileInputFormat: Total input files to process : 1
+  2026-12-13 23:40:05,029 INFO mapreduce.JobSubmitter: number of splits:1
+  2026-12-13 23:40:05,203 INFO mapreduce.Job: Running job: job_local664860439_0001
+  2026-12-13 23:40:05,340 INFO mapred.MapTask: Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+  2026-12-13 23:40:05,680 INFO mapred.Task: Final Counters for attempt_local664860439_0001_m_000000_0: Counters: 24
+  HDFS: Number of bytes read=1094922
+  HDFS: Number of bytes written=0
+  HDFS: Number of bytes read erasure-coded=0
+  Map input records=10001
+  Map output records=9393
+  Map output bytes=242730
+  Map output materialized bytes=8057
+  Combine input records=9393
+  Combine output records=170
+  Merged Map outputs=0
+  Bytes Read=1094922
+  2026-12-13 23:40:05,929 INFO mapred.Task: Final Counters for attempt_local664860439_0001_r_000000_0: Counters: 30
+  HDFS: Number of bytes read=1094922
+  HDFS: Number of bytes written=11870
+  HDFS: Number of bytes read erasure-coded=0
+  Combine input records=0
+  Combine output records=0
+  Reduce input groups=170
+  Reduce shuffle bytes=8057
+  Reduce input records=170
+  Reduce output records=170
+  Merged Map outputs=1
+  Bytes Written=11870
+  2026-12-13 23:40:06,208 INFO mapreduce.Job: Job job_local664860439_0001 completed successfully
+  2026-12-13 23:40:06,212 INFO mapreduce.Job: Counters: 36
+  HDFS: Number of bytes read=2189844
+  HDFS: Number of bytes written=11870
+  HDFS: Number of bytes read erasure-coded=0
+  Map input records=10001
+  Map output records=9393
+  Map output bytes=242730
+  Map output materialized bytes=8057
+  Combine input records=9393
+  Combine output records=170
+  Reduce input groups=170
+  Reduce shuffle bytes=8057
+  Reduce input records=170
+  Reduce output records=170
+  Merged Map outputs=1
+  Bytes Read=1094922
+  Bytes Written=11870
+  wall-clock: 3.38s | status: SUCCESS
+
+=== JOB full_3.48M: input hdfs://localhost:9000/bigdata_project/raw/csv/yellow_tripdata_2025-01.csv | combiner=on ===
+$ hadoop jar C:\hadoop-3.3.6\hadoop-3.3.6\share\hadoop\tools\lib\hadoop-streaming-3.3.6.jar -D mapreduce.framework.name=local -D mapreduce.job.name=Phase3_ZoneRevenue_full_3.48M -D mapreduce.job.reduces=1 -mapper C:/Users/nadaa/OneDrive/Desktop/BigData/.venv/Scripts/python.exe C:/Users/nadaa/OneDrive/Desktop/BigData/scripts/phase3/mapper.py -combiner C:/Users/nadaa/OneDrive/Desktop/BigData/.venv/Scripts/python.exe C:/Users/nadaa/OneDrive/Desktop/BigData/scripts/phase3/combiner.py -reducer C:/Users/nadaa/OneDrive/Desktop/BigData/.venv/Scripts/python.exe C:/Users/nadaa/OneDrive/Desktop/BigData/scripts/phase3/reducer.py -input /bigdata_project/raw/csv/yellow_tripdata_2025-01.csv -output /bigdata_project/outputs/phase3_mr_full
+  2026-12-13 23:40:09,874 INFO mapred.FileInputFormat: Total input files to process : 1
+  2026-12-13 23:40:09,924 INFO mapreduce.JobSubmitter: number of splits:3
+  2026-12-13 23:40:10,093 INFO mapreduce.Job: Running job: job_local1407795789_0001
+  2026-12-13 23:40:10,250 INFO mapred.MapTask: Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+  2026-12-13 23:40:16,362 INFO mapred.Task: Final Counters for attempt_local1407795789_0001_m_000000_0: Counters: 24
+  HDFS: Number of bytes read=134221824
+  HDFS: Number of bytes written=0
+  HDFS: Number of bytes read erasure-coded=0
+  Map input records=1190315
+  Map output records=1149812
+  Map output bytes=29577390
+  Map output materialized bytes=16220
+  Combine input records=1149812
+  Combine output records=247
+  Merged Map outputs=0
+  Bytes Read=134221824
+  2026-12-13 23:40:16,405 INFO mapred.MapTask: Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+  2026-12-13 23:40:22,296 INFO mapred.Task: Final Counters for attempt_local1407795789_0001_m_000001_0: Counters: 24
+  HDFS: Number of bytes read=268443648
+  HDFS: Number of bytes written=0
+  HDFS: Number of bytes read erasure-coded=0
+  Map input records=1180436
+  Map output records=1143420
+  Map output bytes=29499617
+  Map output materialized bytes=16034
+  Combine input records=1143420
+  Combine output records=243
+  Merged Map outputs=0
+  Bytes Read=134221824
+  2026-12-13 23:40:22,349 INFO mapred.MapTask: Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+  2026-12-13 23:40:27,530 INFO mapred.Task: Final Counters for attempt_local1407795789_0001_m_000002_0: Counters: 24
+  HDFS: Number of bytes read=388104139
+  HDFS: Number of bytes written=0
+  HDFS: Number of bytes read erasure-coded=0
+  Map input records=1104476
+  Map output records=960440
+  Map output bytes=25024733
+  Map output materialized bytes=18255
+  Combine input records=960440
+  Combine output records=257
+  Merged Map outputs=0
+  Bytes Read=119660491
+  2026-12-13 23:40:27,804 INFO mapred.Task: Final Counters for attempt_local1407795789_0001_r_000000_0: Counters: 30
+  HDFS: Number of bytes read=388104139
+  HDFS: Number of bytes written=20446
+  HDFS: Number of bytes read erasure-coded=0
+  Combine input records=0
+  Combine output records=0
+  Reduce input groups=259
+  Reduce shuffle bytes=50509
+  Reduce input records=747
+  Reduce output records=259
+  Merged Map outputs=3
+  Bytes Written=20446
+  2026-12-13 23:40:28,303 INFO mapreduce.Job: Job job_local1407795789_0001 completed successfully
+  2026-12-13 23:40:28,311 INFO mapreduce.Job: Counters: 36
+  HDFS: Number of bytes read=1178873750
+  HDFS: Number of bytes written=20446
+  HDFS: Number of bytes read erasure-coded=0
+  Map input records=3475227
+  Map output records=3253672
+  Map output bytes=84101740
+  Map output materialized bytes=50509
+  Combine input records=3253672
+  Combine output records=747
+  Reduce input groups=259
+  Reduce shuffle bytes=50509
+  Reduce input records=747
+  Reduce output records=259
+  Merged Map outputs=3
+  Bytes Read=388104139
+  Bytes Written=20446
+  wall-clock: 20.63s | status: SUCCESS
+
+=== JOB full_3.48M_no_combiner: input hdfs://localhost:9000/bigdata_project/raw/csv/yellow_tripdata_2025-01.csv | combiner=off ===
+$ hadoop jar C:\hadoop-3.3.6\hadoop-3.3.6\share\hadoop\tools\lib\hadoop-streaming-3.3.6.jar -D mapreduce.framework.name=local -D mapreduce.job.name=Phase3_ZoneRevenue_full_3.48M_no_combiner -D mapreduce.job.reduces=1 -mapper C:/Users/nadaa/OneDrive/Desktop/BigData/.venv/Scripts/python.exe C:/Users/nadaa/OneDrive/Desktop/BigData/scripts/phase3/mapper.py -reducer C:/Users/nadaa/OneDrive/Desktop/BigData/.venv/Scripts/python.exe C:/Users/nadaa/OneDrive/Desktop/BigData/scripts/phase3/reducer.py -input /bigdata_project/raw/csv/yellow_tripdata_2025-01.csv -output /bigdata_project/outputs/phase3_mr_full_no_combiner
+  2026-12-13 23:40:31,971 INFO mapred.FileInputFormat: Total input files to process : 1
+  2026-12-13 23:40:32,025 INFO mapreduce.JobSubmitter: number of splits:3
+  2026-12-13 23:40:32,194 INFO mapreduce.Job: Running job: job_local788152671_0001
+  2026-12-13 23:40:32,333 INFO mapred.MapTask: Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+  2026-12-13 23:40:37,285 INFO mapred.Task: Final Counters for attempt_local788152671_0001_m_000000_0: Counters: 23
+  HDFS: Number of bytes read=134221824
+  HDFS: Number of bytes written=0
+  HDFS: Number of bytes read erasure-coded=0
+  Map input records=1190315
+  Map output records=1149812
+  Map output bytes=29577390
+  Map output materialized bytes=31877020
+  Combine input records=0
+  Merged Map outputs=0
+  Bytes Read=134221824
+  2026-12-13 23:40:37,330 INFO mapred.MapTask: Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+  2026-12-13 23:40:42,031 INFO mapred.Task: Final Counters for attempt_local788152671_0001_m_000001_0: Counters: 23
+  HDFS: Number of bytes read=268443648
+  HDFS: Number of bytes written=0
+  HDFS: Number of bytes read erasure-coded=0
+  Map input records=1180436
+  Map output records=1143420
+  Map output bytes=29499617
+  Map output materialized bytes=31786463
+  Combine input records=0
+  Merged Map outputs=0
+  Bytes Read=134221824
+  2026-12-13 23:40:42,084 INFO mapred.MapTask: Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+  2026-12-13 23:40:46,239 INFO mapred.Task: Final Counters for attempt_local788152671_0001_m_000002_0: Counters: 23
+  HDFS: Number of bytes read=388104139
+  HDFS: Number of bytes written=0
+  HDFS: Number of bytes read erasure-coded=0
+  Map input records=1104476
+  Map output records=960440
+  Map output bytes=25024733
+  Map output materialized bytes=26945619
+  Combine input records=0
+  Merged Map outputs=0
+  Bytes Read=119660491
+  2026-12-13 23:40:51,230 INFO mapred.Task: Final Counters for attempt_local788152671_0001_r_000000_0: Counters: 30
+  HDFS: Number of bytes read=388104139
+  HDFS: Number of bytes written=20446
+  HDFS: Number of bytes read erasure-coded=0
+  Combine input records=0
+  Combine output records=0
+  Reduce input groups=259
+  Reduce shuffle bytes=90609102
+  Reduce input records=3253672
+  Reduce output records=259
+  Merged Map outputs=3
+  Bytes Written=20446
+  2026-12-13 23:40:51,402 INFO mapreduce.Job: Job job_local788152671_0001 completed successfully
+  2026-12-13 23:40:51,409 INFO mapreduce.Job: Counters: 36
+  HDFS: Number of bytes read=1178873750
+  HDFS: Number of bytes written=20446
+  HDFS: Number of bytes read erasure-coded=0
+  Map input records=3475227
+  Map output records=3253672
+  Map output bytes=84101740
+  Map output materialized bytes=90609102
+  Combine input records=0
+  Combine output records=0
+  Reduce input groups=259
+  Reduce shuffle bytes=90609102
+  Reduce input records=3253672
+  Reduce output records=259
+  Merged Map outputs=3
+  Bytes Read=388104139
+  Bytes Written=20446
+  wall-clock: 21.62s | status: SUCCESS
+
+[4] EXPORT + CORRECTNESS vs PANDAS REFERENCE
+  10k                      zones=170 trips=9,393 revenue=$253,125.15 | max |diff| vs pandas=$0.000000 | PASS
+  full_3.48M               zones=259 trips=3,253,672 revenue=$87,234,133.41 | max |diff| vs pandas=$0.000000 | PASS
+  full_3.48M_no_combiner   zones=259 trips=3,253,672 revenue=$87,234,133.41 | max |diff| vs pandas=$0.000000 | PASS
+
+  Combiner effect (full data): reduce shuffle bytes 90,609,102 -> 50,509 (99.94% less); reduce input records 3,253,672 -> 747; wall-clock 21.6s -> 20.6s
+
+RESULT: ALL HDFS MAPREDUCE JOBS SUCCEEDED AND MATCH THE REFERENCE

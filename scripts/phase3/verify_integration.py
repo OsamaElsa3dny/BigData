@@ -22,8 +22,10 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 EXPECTED_10K_SHA256 = "004adb99ec044341271ef97336c923c83508624083d8fba50cc7214a19e40182"
 
-EXCLUDE_DIRS = {".git", ".venv", "__pycache__", "benchmarks", "hadoop_mr_raw", "hadoop_mr_no_combiner_raw"}
-EXCLUDE_PREFIXES = ("data/raw/",)
+EXCLUDE_DIRS = {".git", ".venv", ".tools", "__pycache__", "benchmarks", "hadoop_mr_raw", "hadoop_mr_no_combiner_raw"}
+EXCLUDE_PREFIXES = ("data/raw/", "data/processed/")
+# Helper modules that only build sessions; callers own the spark.stop() lifecycle
+SPARK_STOP_EXEMPT = {"scripts/phase4/spark_utils.py"}
 
 
 def sha256_file(path: Path) -> str:
@@ -34,11 +36,17 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def sha256_text_normalized(path: Path) -> str:
+    """SHA-256 of a text file with CRLF normalized to LF (robust to git autocrlf on Windows)."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def check_spark_stop() -> list[tuple[str, bool]]:
     results = []
     for py_file in sorted((PROJECT_ROOT / "scripts").rglob("*.py")):
         text = py_file.read_text(encoding="utf-8")
-        if "SparkSession" in text:
+        rel_posix = py_file.relative_to(PROJECT_ROOT).as_posix()
+        if "SparkSession" in text and rel_posix not in SPARK_STOP_EXEMPT:
             has_stop = "spark.stop()" in text
             results.append((str(py_file.relative_to(PROJECT_ROOT)), has_stop))
     return results
@@ -76,7 +84,7 @@ def main() -> None:
     # 1. Locked 10k sample checksum
     sample_path = PROJECT_ROOT / "data" / "sample" / "yellow_tripdata_2025-01_sample_10k.csv"
     if sample_path.exists():
-        actual_sha = sha256_file(sample_path)
+        actual_sha = sha256_text_normalized(sample_path)
         ok = actual_sha == EXPECTED_10K_SHA256
         print(f"[{'PASS' if ok else 'FAIL'}] 10k sample checksum: {actual_sha[:16]}...")
         if not ok:
@@ -127,6 +135,41 @@ def main() -> None:
         "screenshots/phase3/05_combiner_ablation_and_correctness.png",
         "requirements.txt",
         "README.md",
+        # Phase 4 (MLlib)
+        "scripts/phase4/spark_utils.py",
+        "scripts/phase4/prepare_mllib_dataset.py",
+        "scripts/phase4/train_fare_regression.py",
+        "scripts/phase4/train_tip_classifier.py",
+        "scripts/phase4/generate_charts.py",
+        "scripts/phase4/build_notebook.py",
+        "notebooks/phase4_mllib.ipynb",
+        "outputs/phase4/regression_model_comparison.csv",
+        "outputs/phase4/classification_model_comparison.csv",
+        "outputs/phase4/mllib_scaling_curve.csv",
+        "logs/phase4/01_prepare_mllib_dataset.log",
+        "logs/phase4/02_fare_regression.log",
+        "logs/phase4/03_tip_classification.log",
+        "screenshots/phase4/01_regression_model_comparison.png",
+        "screenshots/phase4/06_tip_classification_results.png",
+        "docs/phase4_report_section.md",
+        # Phase 3 on HDFS (full data)
+        "scripts/phase3/run_hadoop_streaming_hdfs.py",
+        "logs/phase3/03_hadoop_streaming_hdfs.log",
+        "logs/phase3/04_pyspark_df_on_hdfs.log",
+        "outputs/phase3/hdfs_run/hadoop_streaming_hdfs_full_3.48M.csv",
+        # Phase 2 (cleaning + EDA)
+        "scripts/04_pyspark_cleaning_eda.py",
+        "logs/phase2/04_pyspark_cleaning_eda.log",
+        "outputs/phase2/cleaning_summary.json",
+        "screenshots/phase2/01_cleaning_waterfall_and_before_after.png",
+        "screenshots/phase2/12_correlation_matrix.png",
+        "docs/phase2_report_section.md",
+        # Notebooks + final report
+        "notebooks/phase1_dataset_and_hdfs.ipynb",
+        "notebooks/phase2_cleaning_eda.ipynb",
+        "notebooks/phase3_mapreduce_vs_spark.ipynb",
+        "docs/final_report.md",
+        "docs/BDA_Final_Report.pdf",
     ]
     for rel in required_files:
         p = PROJECT_ROOT / rel
@@ -135,8 +178,20 @@ def main() -> None:
         if not ok:
             failures.append(f"Missing or empty artifact: {rel}")
 
+    # Every notebook must be executed: each code cell has output and none raised an error
+    import json as _json
+    for nb_path in sorted((PROJECT_ROOT / "notebooks").glob("*.ipynb")):
+        cells = [c for c in _json.loads(nb_path.read_text(encoding="utf-8"))["cells"] if c["cell_type"] == "code"]
+        no_out = sum(1 for c in cells if not c.get("outputs"))
+        errors = sum(1 for c in cells for o in c.get("outputs", []) if o.get("output_type") == "error")
+        ok = no_out == 0 and errors == 0
+        print(f"[{'PASS' if ok else 'FAIL'}] Notebook executed: {nb_path.name} "
+              f"({len(cells)} code cells, {no_out} without output, {errors} errors)")
+        if not ok:
+            failures.append(f"Notebook not cleanly executed: {nb_path.name}")
+
     if args.zip and not failures:
-        zip_path = PROJECT_ROOT.parent / "BigData_Phase3_Submission.zip"
+        zip_path = PROJECT_ROOT.parent / "BDA_Final_Project_Submission.zip"
         n_files = build_submission_zip(zip_path)
         size_mb = zip_path.stat().st_size / (1024 * 1024)
         print(f"\n[PASS] Created submission archive: {zip_path} ({n_files} files, {size_mb:.2f} MB)")
@@ -147,7 +202,7 @@ def main() -> None:
         for f in failures:
             print(f"  - {f}")
         sys.exit(1)
-    print("ALL TEAM 3 INTEGRATION CHECKS PASSED.")
+    print("ALL INTEGRATION CHECKS PASSED (PHASES 1-4, NOTEBOOKS, REPORT).")
 
 
 if __name__ == "__main__":

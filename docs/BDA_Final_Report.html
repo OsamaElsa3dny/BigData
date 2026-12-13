@@ -1,0 +1,493 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>BDA Final Project Report — NYC Yellow Taxi January 2025</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm;
+        @bottom-center { content: counter(page); } }
+body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 10pt; line-height: 1.4;
+       color: #191919; }
+h1 { font-size: 21pt; line-height: 1.2; margin: 0 0 8px; color: #13304f; }
+h2 { font-size: 13.5pt; color: #13304f; border-bottom: 2px solid #257de0; padding-bottom: 2px;
+     margin: 16px 0 6px; break-after: avoid; }
+h2:not(:first-of-type) { }
+h3 { font-size: 10.8pt; color: #1d4f86; margin: 10px 0 4px; break-after: avoid; }
+p { margin: 4px 0 6px; text-align: justify; }
+ul, ol { margin: 3px 0 6px; padding-left: 20px; }
+li { margin: 1px 0; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 8px; font-size: 8.6pt; break-inside: avoid; }
+th { background: #eaf2fc; color: #13304f; text-align: left; }
+th, td { border: 1px solid #d5dbe3; padding: 3px 6px; vertical-align: top; }
+td:not(:first-child) { }
+code { font-family: Consolas, "Courier New", monospace; font-size: 8.4pt; background: #f3f5f8; padding: 0 2px; }
+pre { background: #f3f5f8; border: 1px solid #e1e5ea; padding: 6px 8px; font-size: 8pt; line-height: 1.3;
+      break-inside: avoid; white-space: pre-wrap; }
+pre code { background: none; padding: 0; }
+.fig1, .fig2 { display: flex; gap: 8px; margin: 6px 0 2px; break-inside: avoid; align-items: flex-start; }
+.fig1 img { width: 100%; }
+.fig1.narrow img { width: 70%; margin: 0 auto; }
+.fig1 { justify-content: center; }
+.fig2 img { width: 50%; min-width: 0; }
+.cap { font-size: 8.4pt; color: #555; text-align: center; margin: 2px 0 10px; font-style: italic; }
+.title-page { height: 255mm; display: flex; flex-direction: column; justify-content: center;
+              break-after: page; }
+.title-page .course { font-size: 12pt; color: #257de0; font-weight: 600; letter-spacing: .5px; margin-bottom: 10px; }
+.title-page .subtitle { font-size: 11pt; color: #555; margin: 4px 0 24px; text-align: left; }
+.title-page .team { border-left: 4px solid #257de0; padding: 4px 14px; margin: 6px 0 14px; font-size: 10.5pt; }
+.title-page .team p { text-align: left; margin: 2px 0; }
+.title-page .date { color: #555; font-size: 10pt; text-align: left; }
+.abstract { margin-top: 26px; background: #f5f8fc; border: 1px solid #dbe5f1; padding: 10px 14px; font-size: 9.6pt; }
+</style></head>
+<body><div class="title-page">
+<p class="course">Big Data Analytics — Final Project</p>
+<h1>Urban Mobility at Scale: A Distributed Analytics Pipeline for NYC Yellow Taxi Trips (January 2025)</h1>
+<p class="subtitle">HDFS · PySpark DataFrames &amp; Spark SQL · Hadoop Streaming MapReduce · Spark MLlib</p>
+<div class="team">
+<p><strong>Team members</strong></p>
+<p><em>(add team member names in docs/team_members.md and rebuild)</em></p>
+</div>
+<p class="date">Submission date: 14 December 2026</p>
+<div class="abstract">
+<p><strong>Abstract.</strong> We built an end-to-end big-data pipeline on the NYC TLC Yellow Taxi Trip Records for January 2025: 3,475,226 trips, 370 MB as CSV, joined to the 265-zone lookup table. The raw files were stored in HDFS (Hadoop 3.4.2, 128 MB blocks). They were cleaned and explored with PySpark DataFrames and Spark SQL, and one zone-revenue task was implemented in Pandas, Hadoop Streaming MapReduce, PySpark RDDs and PySpark DataFrames and benchmarked at five input sizes. Two prediction problems were then modelled with Spark MLlib. Cleaning removed 6.7 % of records and corrected the raw mean trip distance from 5.86 to 3.17 miles. Airports produce 19 % of revenue from 7 % of trips, and weekday taxi trips average under 10 mph from 9 am to 6 pm. The new CBD congestion fee reached 73.6 % of trips from 5 January without reducing demand. All four engines returned identical results ($0.000000 maximum difference); on one month of data Pandas was fastest, while Spark's fixed overhead was amortised as input grew and the Hadoop combiner cut shuffle volume by 99.9 % on HDFS. A Random Forest predicts the trip total with RMSE $4.41 (R² 0.953) without using any fare component, but whether a rider tips generously is barely predictable (AUC 0.63). We close with six insights and four recommendations for fleet operators and city regulators.</p>
+</div>
+</div>
+<h2>1. Problem Definition, Dataset Profile &amp; HDFS Storage</h2>
+<h3>1.1 Problem and significance</h3>
+<p>New York's yellow taxis complete about 105,000 trips per day across five boroughs and 265 taxi zones. On <strong>5 January 2025</strong> a Manhattan Central Business District (CBD) congestion charge of $0.75 per taxi trip was introduced. Regulators and fleet operators need reliable answers to four practical questions: where and when demand and revenue concentrate, what the new fee did, what drives tipping (a large share of driver income), and how well trip prices can be predicted. The raw trip feed is large and noisy, with negative fares, GPS distances of 276,000 miles and trips that end before they start. A naive single-machine analysis would therefore be both slow at multi-month scale and biased. The project builds a reproducible distributed pipeline that addresses both problems.</p>
+<h3>1.2 Analytical questions</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Phase</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1</td>
+<td>How do trip volume, distance and revenue vary by borough, zone, hour and weekday vs weekend?</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Q2</td>
+<td>What share of trips paid the new CBD fee, and how did demand and rider cost change around 5 January?</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Q3</td>
+<td>How do payment type, distance, time and airport trips relate to tipping?</td>
+<td>2, 4</td>
+</tr>
+<tr>
+<td>Q4</td>
+<td>How prevalent are invalid records and how much do they bias aggregate metrics?</td>
+<td>1, 2</td>
+</tr>
+<tr>
+<td>Q5</td>
+<td>How do Pandas, Hadoop MapReduce, PySpark RDDs and DataFrames compare in correctness, speed and scalability on the same task?</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Q6</td>
+<td>How accurately can MLlib models predict the trip total (and generous tipping)?</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<h3>1.3 Dataset</h3>
+<ul>
+<li><strong>Name:</strong> NYC Taxi &amp; Limousine Commission — <em>Yellow Taxi Trip Records</em>, January 2025, plus the <em>Taxi Zone Lookup Table</em>.</li>
+<li><strong>URLs:</strong> https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page — files: <code>https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-01.parquet</code> and <code>https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv</code>.</li>
+<li><strong>Size:</strong> 3,475,226 rows × 20 columns (6.95× the 500k minimum); <strong>370.12 MB</strong> as CSV (above the 200 MB minimum), 56.42 MB as Parquet.</li>
+<li><strong>Schema:</strong> pickup/drop-off timestamps, distance, pickup/drop-off zone IDs, rate code, payment type, passenger count and nine monetary columns (fare, extra, MTA tax, tip, tolls, improvement surcharge, congestion surcharge, airport fee, <strong>CBD congestion fee</strong>) summing to <code>total_amount</code>.</li>
+<li><strong>Quality (Q4):</strong> 540,149 rows (15.54 %) have nulls in five columns, exactly the <code>payment_type = 0</code> "flex fare" group. 145,516 rows (4.2 %) have fare ≤ 0 (minimum −$900), 90,893 (2.6 %) have zero distance, 124 end before they start, and 22 lie outside January. There are no exact duplicates.</li>
+</ul>
+<h3>1.4 The Five Vs</h3>
+<table>
+<thead>
+<tr>
+<th>V</th>
+<th>Evidence in this dataset</th>
+<th>Implication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Volume</strong></td>
+<td>3.48 M rows / 370 MB for <strong>one</strong> month; the yearly archive is ~40 M rows / &gt; 4 GB</td>
+<td>Multi-block HDFS storage; Pandas memory grows linearly (786 MB for one month, 5 columns)</td>
+</tr>
+<tr>
+<td><strong>Velocity</strong></td>
+<td>~112,000 trips/day (~4,700/h); policy changes mid-month (CBD fee from 5 Jan)</td>
+<td>Time-series and before/after analysis; a natural streaming source</td>
+</tr>
+<tr>
+<td><strong>Variety</strong></td>
+<td>Timestamps, continuous money/distance, categorical codes, plus a relational zone table</td>
+<td>Schema-aware Parquet, joins, mixed feature encoding for MLlib</td>
+</tr>
+<tr>
+<td><strong>Veracity</strong></td>
+<td>15.5 % structural nulls, negative fares, 276,424-mile distance, reversed timestamps</td>
+<td>Raw mean distance (5.86 mi) is 3.5× the median; cleaning is mandatory</td>
+</tr>
+<tr>
+<td><strong>Value</strong></td>
+<td>Pricing-policy evaluation, revenue hot-spots, dispatch planning, fare estimation</td>
+<td>Insights and recommendations in Section 5</td>
+</tr>
+</tbody>
+</table>
+<h3>1.5 HDFS storage structure</h3>
+<p>The data was stored on a pseudo-distributed <strong>Hadoop 3.4.2</strong> cluster (<code>hdfs://localhost:9000</code>, block size 128 MB, replication 1). CSV is kept for Hadoop Streaming (line-oriented text) and Parquet for Spark (columnar, 6.6× smaller):</p>
+<pre><code>/bigdata_project/
+├── raw/parquet/yellow_tripdata_2025-01.parquet   56.4 MB   1 block   -&gt; PySpark
+├── raw/csv/yellow_tripdata_2025-01.csv          370.1 MB   3 blocks  -&gt; Hadoop Streaming
+├── lookup/taxi_zone_lookup.csv                   12.0 KB   1 block   -&gt; joins
+├── sample/yellow_tripdata_2025-01_sample_10k.csv  1.0 MB   1 block   -&gt; development
+├── processed/   (cleaned Parquet, Phase 2 / 4)
+└── outputs/     (MapReduce and Spark results)
+</code></pre>
+<p><code>hdfs fsck /bigdata_project</code> reported <strong>HEALTHY</strong>: 6 blocks, 0 missing, 0 corrupt. <code>hdfs dfs -cat … | wc -l</code> returned 3,475,227 lines (header + every row).</p>
+<div class="fig1"><img src="../screenshots/04_hdfs_storage_overview.png"></div>
+<p class="cap">Figure 1 — HDFS file sizes against the 200 MB threshold (Parquet is 6.6× smaller than CSV) and 128 MB block allocation per file.</p>
+<div class="fig1"><img src="../screenshots/05_phase1_data_quality_profile.png"></div>
+<p class="cap">Figure 2 — Pre-cleaning missing-value profile (540,149 co-occurring nulls tied to payment_type = 0) and anomaly counts in the raw data.</p>
+
+<h2>2. Data Cleaning, Preprocessing &amp; Exploratory Analysis</h2>
+<h3>2.1 Cleaning with PySpark DataFrames</h3>
+<p>All cleaning runs in PySpark (<code>scripts/04_pyspark_cleaning_eda.py</code>; <code>notebooks/phase2_cleaning_eda.ipynb</code>).
+* <strong>Missing values:</strong> the 540k-row null block is a whole payment category, not random noise. Dropping it would understate demand by 15 %, so the rows are kept and flagged (<code>is_flex_fare</code>). Passenger count is imputed with the median (1) and missing surcharges with 0.
+* <strong>Inconsistencies:</strong> <code>store_and_fwd_flag</code> is standardised (null → <code>U</code>), rate code 99 → standard, and types are unified.
+* <strong>Invalid records:</strong> ten domain rules are evaluated in a single distributed pass as a waterfall (Figure 2, left).
+* <strong>Duplicates:</strong> 0 exact duplicates; 1 business-key duplicate.
+* <strong>Outliers:</strong> impossible values were removed by the domain caps. Statistical outliers (Tukey 1.5×IQR: 12.3 % of distances, 9.4 % of fares) are flagged but kept, because they are genuine airport and outer-borough trips.</p>
+<p>The result is <strong>3,241,351 rows (93.27 % retained)</strong>. The raw mean distance was inflated 85 % by GPS errors (5.86 → 3.17 mi), while the raw mean fare and total were biased <em>down</em> by reversal records ($25.61 → $26.77 total). Medians hardly change, so the anomalies sit in the tails (Q4).</p>
+<p><strong>Feature engineering:</strong> duration, speed, pickup date/hour/weekday, weekend flag, time band, tip %, fare per mile, distance bucket, airport flag, CBD-charged and post-5-January flags. Pickup and drop-off borough and zone names come from a <strong>broadcast join</strong> with the lookup table. Cleaned data is written as Parquet to <code>processed/</code>.</p>
+<div class="fig1"><img src="../screenshots/phase2/01_cleaning_waterfall_and_before_after.png"></div>
+<p class="cap">Figure 3 — Rows removed per cleaning rule (each row counted once, against the first rule it fails) and means before vs after cleaning.</p>
+
+<h3>2.2 Exploratory analysis with Spark SQL</h3>
+<p>The EDA uses Spark SQL aggregations, filters, joins (zone lookup; pickups vs drop-offs per zone), window functions (<code>RANK() OVER (PARTITION BY borough)</code>, 7-day rolling mean, share-of-total) and approximate percentiles. Distributions are strongly right-skewed (skewness: distance 3.1, fare 3.6, tip 4.8). Distance correlates 0.95 with fare and 0.80 with duration.</p>
+<p><strong>Q1 — Where and when.</strong> Manhattan generates 89.5 % of pickups but only 76.0 % of revenue. Queens, with JFK and LaGuardia, has 8.2 % of trips but <strong>21.4 % of revenue</strong> (mean ticket $69.61 vs $22.74). The two airports are the top revenue zones ($10.82 M and $5.76 M) ahead of Midtown Center ($3.85 M), even though Midtown Center has more trips. 84.8 % of trips stay inside Manhattan; the busiest route is Upper East Side South ↔ North (45,657 trips, ~7 min). Weekday demand peaks at 17–18 h. On weekends, 15 % of trips start between midnight and 3 am, compared with 3.5 % on weekdays. Average weekday speed is only <strong>9.5–10 mph from 9 am to 6 pm</strong>, against 19 mph at 4 am. JFK has 5.4 pickups per drop-off and LaGuardia 2.9, while residential zones such as East Harlem are net sinks (0.4–0.5).</p>
+<div class="fig2">
+<img src="../screenshots/phase2/04_borough_trips_vs_revenue.png">
+<img src="../screenshots/phase2/02_hourly_demand_weekday_weekend.png">
+</div>
+<div class="fig2">
+<img src="../screenshots/phase2/05_top_pickup_zones_revenue.png">
+<img src="../screenshots/phase2/10_speed_by_hour.png">
+</div>
+<p class="cap">Figure 4 — Borough share of trips vs revenue; hourly demand profile; top-15 revenue zones (orange = airports); average speed by hour.</p>
+
+<p><strong>Q2 — The CBD congestion fee.</strong> From 5 January, <strong>73.6 %</strong> of trips paid the $0.75 fee: 77.9 % of Manhattan pickups, 41.3 % of Queens pickups (airport runs into Manhattan) and 8.2 % in the Bronx. Yellow taxis alone generated <strong>$1.60 M</strong> in CBD fees in January. The highest-fee corridors are short Midtown ↔ Upper East Side hops with more than 98 % incidence. Demand did <strong>not</strong> fall: trips per day rose from 85,242 (1–4 January) to 107,422 (5–31 January), and from 83,485 to 113,926 on matched Thursdays and Fridays. The mean amount paid per trip fell ($28.06 → $26.62) despite the fee, because holiday-week trips were longer (3.59 vs 3.13 mi). The fee itself adds about $0.55 to the average trip. The pre-period is only four holiday days, so this comparison is descriptive, not causal.</p>
+<div class="fig1"><img src="../screenshots/phase2/03_daily_trips_cbd_rollout.png"></div>
+<div class="fig1"><img src="../screenshots/phase2/07_cbd_fee_impact.png"></div>
+<p class="cap">Figure 5 — Daily trips with 7-day mean and the CBD fee start; mean rider cost before vs after and fee incidence by pickup borough.</p>
+
+<p><strong>Q3 — Payment and tipping.</strong> Card payments make up 74.6 % of trips, flex fare 12.7 % and cash 11.3 %. Tips are recorded only for card payments (94.4 % of card trips vs 0.01 % of cash trips), so "cash riders don't tip" is an artefact of the data, not a behaviour. For card trips the tip percentage falls with distance: the median is 33 % for trips under 1 mile and 22 % for trips over 10 miles. This is consistent with fixed preset tip buttons on small fares. Airport riders tip more dollars ($11.86 vs $3.32) but a lower percentage (21.9 % vs 26.5 %). Tip % peaks in the evening (28 % at 18 h). Card trips starting in Brooklyn (6.1 %) and the Bronx (1.0 %) record far lower tip rates than Manhattan (26.8 %).</p>
+<div class="fig1"><img src="../screenshots/phase2/08_payment_and_tipping.png"></div>
+<div class="fig2">
+<img src="../screenshots/phase2/09_tip_pct_by_hour.png">
+<img src="../screenshots/phase2/06_borough_od_heatmap.png">
+</div>
+<p class="cap">Figure 6 — Payment mix and share of trips with a recorded tip; card tip % by distance and by hour; borough origin–destination matrix (% of all trips).</p>
+
+<h2>3. Distributed Processing &amp; Performance Evaluation</h2>
+<h3>3.1 Shared task</h3>
+<p>All engines compute the same aggregation (answering Q5): for each <strong>pickup zone</strong>, the number of valid trips and the sums and means of total amount, fare, tip and distance. The same five validity filters are applied everywhere (zone 1–265, 0 &lt; distance ≤ 100, 0 &lt; fare ≤ 500, total &gt; 0, tip ≥ 0). Inputs are identical CSV files of 10k, 100k, 500k, 1M and 3.48M rows.</p>
+<h3>3.2 Hadoop Streaming MapReduce</h3>
+<p><code>mapper.py</code> parses each CSV line, applies the filters and emits <code>zone \t 1,total,fare,tip,distance</code>, with zero-padded keys so Hadoop's text sort is numeric. <code>combiner.py</code> pre-sums the associative parts (count and sums) on the map side. <code>reducer.py</code> merges the partial sums and computes the means. <strong>Execution on HDFS</strong> (<code>scripts/phase3/run_hadoop_streaming_hdfs.py</code>, log <code>logs/phase3/03_hadoop_streaming_hdfs.log</code>): the CSV was stored in HDFS at <code>/bigdata_project/raw/csv/</code> (3 blocks of 128 MB, fsck HEALTHY), and <code>hadoop-streaming</code> read it from HDFS and wrote the result to <code>/bigdata_project/outputs/</code> (Hadoop 3.3.6, MapReduce local job runner). The full 3.48M-row job finished in 20.6 s. With the combiner, the 3,253,672 map output records reached the reducer as only 747 records, and shuffle bytes fell from <strong>90.6 MB to 50.5 KB (−99.9 %)</strong> with identical output. Wall-clock time hardly changed on one machine (21.6 s → 20.6 s), because the shuffle never crosses a network. The same PySpark DataFrame task, reading the same HDFS file, returned identical results (<code>logs/phase3/04_pyspark_df_on_hdfs.log</code>).</p>
+<h3>3.3 PySpark implementations</h3>
+<ul>
+<li><strong>RDD:</strong> <code>textFile → mapPartitions(parse+filter) → reduceByKey(tuple sum) → mapValues(means)</code>. <code>reduceByKey</code> combines on the map side, playing the same role as the Hadoop combiner.</li>
+<li><strong>DataFrame / Spark SQL:</strong> <code>read.csv → filter → groupBy(PULocationID).agg(count, sum, avg)</code>, optimised by Catalyst and Tungsten.</li>
+<li><strong>Pandas:</strong> <code>read_csv(usecols)</code> → boolean mask → <code>groupby().agg()</code>, plus a 250k-row chunked variant.</li>
+</ul>
+<h3>3.4 Correctness</h3>
+<p>All four engines produced the same 259 zones and 3,253,672 valid trips on the full data, with <strong>$87,234,133.41</strong> total revenue, and a maximum absolute difference of <strong>$0.000000</strong> at every input size (<code>outputs/phase3/correctness_verification.json</code>). The notebook <code>phase3_mapreduce_vs_spark.ipynb</code> re-runs all four on the 10k sample and reproduces the saved MapReduce output exactly; the HDFS runs above match the Pandas reference to $0.000000.</p>
+<h3>3.5 Execution time and scalability</h3>
+<p>The multi-size benchmark below was run with every engine on one 12-core machine reading the same local CSV slices (Hadoop Streaming in local mode, so all four engines read from the same local disk). Times are wall-clock seconds; Spark compute time (excluding session start) is in brackets:</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th style="text-align: right;">Rows</th>
+<th style="text-align: right;">CSV</th>
+<th style="text-align: right;">Pandas</th>
+<th style="text-align: right;">Hadoop Streaming</th>
+<th style="text-align: right;">PySpark RDD</th>
+<th style="text-align: right;">PySpark DataFrame</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10k</td>
+<td style="text-align: right;">10,000</td>
+<td style="text-align: right;">1 MB</td>
+<td style="text-align: right;"><strong>0.008</strong></td>
+<td style="text-align: right;">1.66</td>
+<td style="text-align: right;">4.33 (2.58)</td>
+<td style="text-align: right;">3.66 (1.65)</td>
+</tr>
+<tr>
+<td>100k</td>
+<td style="text-align: right;">100,000</td>
+<td style="text-align: right;">11 MB</td>
+<td style="text-align: right;"><strong>0.021</strong></td>
+<td style="text-align: right;">1.62</td>
+<td style="text-align: right;">2.42 (0.78)</td>
+<td style="text-align: right;">3.94 (1.39)</td>
+</tr>
+<tr>
+<td>500k</td>
+<td style="text-align: right;">500,000</td>
+<td style="text-align: right;">53 MB</td>
+<td style="text-align: right;"><strong>0.076</strong></td>
+<td style="text-align: right;">1.60</td>
+<td style="text-align: right;">2.69 (0.93)</td>
+<td style="text-align: right;">6.94 (2.25)</td>
+</tr>
+<tr>
+<td>1M</td>
+<td style="text-align: right;">1,000,000</td>
+<td style="text-align: right;">107 MB</td>
+<td style="text-align: right;"><strong>0.149</strong></td>
+<td style="text-align: right;">2.63</td>
+<td style="text-align: right;">2.74 (0.98)</td>
+<td style="text-align: right;">4.84 (1.62)</td>
+</tr>
+<tr>
+<td>Full</td>
+<td style="text-align: right;">3,475,226</td>
+<td style="text-align: right;">370 MB</td>
+<td style="text-align: right;"><strong>0.479</strong></td>
+<td style="text-align: right;">5.61</td>
+<td style="text-align: right;">3.08 (1.45)</td>
+<td style="text-align: right;">4.08 (2.31)</td>
+</tr>
+</tbody>
+</table>
+<div class="fig1"><img src="../screenshots/phase3/01_execution_time_scaling.png"></div>
+<div class="fig1"><img src="../screenshots/phase3/03_pandas_memory_and_limits.png"></div>
+<p class="cap">Figure 7 — Execution time vs input size for the four engines; Pandas peak memory (in-memory vs chunked) and projected multi-month RAM needs.</p>
+
+<p><strong>Interpretation.</strong>
+* <strong>Pandas</strong> is fastest at this scale because one month fits in RAM and vectorised C code pays no JVM, scheduling or serialisation cost. However, its memory grows linearly (101 MB → 786 MB peak). A 12-month archive would exceed a 16 GB laptop, and chunking reduces memory (−70 %) only for simple aggregations.
+* <strong>Spark</strong> has a fixed overhead of about 1.5–2 s (JVM, session, task scheduling). Its run time hardly changes from 10k to 3.48M rows, so throughput grows about 300×: the overhead is amortised and the work is parallel across 12 cores. The RDD version is slightly faster than the DataFrame version here: one simple aggregation with a hand-written tuple reduce gives Catalyst nothing to optimise, while the DataFrame path pays CSV schema inference and query planning.
+* <strong>Hadoop Streaming</strong> is slowest on the full file (5.6 s). It starts external Python processes, parses text and writes the sorted shuffle to disk. In exchange it processes arbitrarily large HDFS inputs with bounded memory, and the combiner makes its network traffic tiny.
+* <strong>Conclusion:</strong> for a single month on one machine, Pandas wins. As data grows past one machine's memory (multi-month or multi-year), only the distributed engines scale out, and Spark's in-memory model beats disk-based MapReduce for iterative and multi-step work such as Phase 4.
+* <strong>Limitation:</strong> all timings come from a single pseudo-distributed node; on a real cluster, network shuffle would favour the combiner and Spark even more.</p>
+<div class="fig1"><img src="../screenshots/phase3/05_combiner_ablation_and_correctness.png"></div>
+<p class="cap">Figure 8 — Combiner ablation (shuffle bytes and reducer input records, 1M rows) and cross-engine correctness check.</p>
+
+<h2>4. Advanced Analytics — Machine Learning with Spark MLlib</h2>
+<p><strong>Track:</strong> MLlib. Two problems were defined on 3,232,635 cleaned trips (same rules as Phase 2 plus a speed sanity check).</p>
+<ul>
+<li><strong>Task A — trip total regression (Q6):</strong> predict <code>total_amount</code> before the fare is metered.</li>
+<li><strong>Task B — generous-tip classification (Q3):</strong> predict whether a card-paying rider tips ≥ 20 % of the fare (2,418,553 trips; 76.5 % positive).</li>
+</ul>
+<p><strong>Features &amp; pipeline.</strong> The inputs are distance, duration, speed, passenger count, cyclical hour (sin/cos), weekend, rush-hour, night and post-CBD flags, same-zone, airport and Manhattan flags, plus one-hot encoded borough, service zone, rate code, payment type and vendor: 63 features in total. The pipeline is <code>Imputer → StringIndexer → OneHotEncoder → VectorAssembler → StandardScaler</code>, fitted on the 80 % training split only (seed 42, 2,585,567 / 647,068 rows), and every model uses the same split. <strong>Leakage guard:</strong> all nine fare components that add up to <code>total_amount</code> are excluded, and an assertion in the code enforces this. Without the guard, R² would trivially be 1.</p>
+<table>
+<thead>
+<tr>
+<th>Regression model</th>
+<th style="text-align: right;">RMSE</th>
+<th style="text-align: right;">MAE</th>
+<th style="text-align: right;">R²</th>
+<th style="text-align: right;">Within $5</th>
+<th style="text-align: right;">Train time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline (mean)</td>
+<td style="text-align: right;">$20.27</td>
+<td style="text-align: right;">$12.69</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">24.6 %</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>Linear Regression (ElasticNet, tuned by TrainValidationSplit)</td>
+<td style="text-align: right;">$5.22</td>
+<td style="text-align: right;">$2.61</td>
+<td style="text-align: right;">0.934</td>
+<td style="text-align: right;">88.9 %</td>
+<td style="text-align: right;">15.8 s</td>
+</tr>
+<tr>
+<td><strong>Random Forest</strong> (30 trees, depth 10)</td>
+<td style="text-align: right;"><strong>$4.41</strong></td>
+<td style="text-align: right;">$2.13</td>
+<td style="text-align: right;"><strong>0.953</strong></td>
+<td style="text-align: right;"><strong>91.9 %</strong></td>
+<td style="text-align: right;">48.0 s</td>
+</tr>
+<tr>
+<td>GBT (30 iterations, depth 6)</td>
+<td style="text-align: right;">$4.43</td>
+<td style="text-align: right;">$2.12</td>
+<td style="text-align: right;">0.952</td>
+<td style="text-align: right;">91.3 %</td>
+<td style="text-align: right;">62.7 s</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Tip classifier</th>
+<th style="text-align: right;">AUC-ROC</th>
+<th style="text-align: right;">AUC-PR</th>
+<th style="text-align: right;">Accuracy</th>
+<th style="text-align: right;">Weighted F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Majority baseline</td>
+<td style="text-align: right;">0.500</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">76.5 %</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>Logistic Regression (tuned)</td>
+<td style="text-align: right;">0.615</td>
+<td style="text-align: right;">0.820</td>
+<td style="text-align: right;">78.0 %</td>
+<td style="text-align: right;">0.700</td>
+</tr>
+<tr>
+<td>Random Forest</td>
+<td style="text-align: right;">0.620</td>
+<td style="text-align: right;">0.824</td>
+<td style="text-align: right;">78.1 %</td>
+<td style="text-align: right;">0.699</td>
+</tr>
+<tr>
+<td><strong>GBT</strong></td>
+<td style="text-align: right;"><strong>0.627</strong></td>
+<td style="text-align: right;"><strong>0.829</strong></td>
+<td style="text-align: right;">78.1 %</td>
+<td style="text-align: right;">0.700</td>
+</tr>
+</tbody>
+</table>
+<div class="fig1"><img src="../screenshots/phase4/01_regression_model_comparison.png"></div>
+<div class="fig1"><img src="../screenshots/phase4/04_regression_subgroup_error.png"></div>
+<p class="cap">Figure 9 — Regression metrics by model (test set) and Random Forest error by segment (corridor, CBD period, payment type).</p>
+<div class="fig1 narrow"><img src="../screenshots/phase4/03_regression_feature_importance.png"></div>
+<div class="fig1"><img src="../screenshots/phase4/05_mllib_scaling_and_learning_curve.png"></div>
+<p class="cap">Figure 10 — Top feature importances (GBT / RF); MLlib training time and test RMSE vs training-set size.</p>
+<div class="fig1"><img src="../screenshots/phase4/06_tip_classification_results.png"></div>
+<p class="cap">Figure 11 — Generous-tip classifiers vs the majority baseline, ROC curves and confusion matrix of the best model.</p>
+
+<p><strong>Interpretation.</strong>
+* All regression models remove at least 74 % of the baseline error, and train and test error are almost equal (RF 4.39 vs 4.41), so the models do not overfit.
+* The tree ensembles beat linear regression by 15.5 % RMSE because airport flat fares, rate codes and distance × duration interactions are non-linear.
+* Distance is by far the most important feature (GBT importance 0.71), followed by duration.
+* Errors are concentrated on <strong>airport trips</strong> (RMSE $10.06, 61 % within $5, vs $3.24 and 95 % in Manhattan), whose price depends on tolls and flat fares not visible before the trip.
+* Trips after the CBD launch are predicted better than holiday-week trips ($4.28 vs $5.42).
+* Tip classification is a valid <strong>negative result</strong>. All models barely beat the majority class (78.1 % vs 76.5 %), with AUC of about 0.63. Generous tipping is mostly not explained by trip characteristics, and better predictors (rider history, tip-screen defaults) are not in the data.
+* Scalability: linear regression stops improving after 100k rows. GBT keeps improving with more data (RMSE −20 % from 10k to 2.6M rows) at near-linear training time, which is where distributed training pays off.</p>
+<h2>5. Insights, Recommendations, Limitations &amp; Conclusion</h2>
+<h3>5.1 Answers to the analytical questions</h3>
+<table>
+<thead>
+<tr>
+<th>Q</th>
+<th>Evidence-based answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1</td>
+<td>Demand is overwhelmingly Manhattan (89.5 % of pickups; 84.8 % of trips stay inside Manhattan), peaks at 17–18 h on weekdays and after midnight on weekends; revenue is skewed to airports (JFK + LGA = 19 % of revenue from 7 % of trips).</td>
+</tr>
+<tr>
+<td>Q2</td>
+<td>73.6 % of trips paid the $0.75 CBD fee from 5 January ($1.60 M in the month); daily trips rose afterwards and the mean amount per trip fell, because the mix of trips changed — no sign of fee-driven demand loss in January.</td>
+</tr>
+<tr>
+<td>Q3</td>
+<td>Tips are only observable for card trips (94 % tip). Tip % is highest on short trips (median 33 %) and in the evening, lower on airport trips, and very low in Brooklyn and the Bronx. Trip features predict generous tipping only weakly (AUC 0.63).</td>
+</tr>
+<tr>
+<td>Q4</td>
+<td>6.7 % of rows were invalid; they inflated the mean distance by 85 % and depressed the mean fare and total. Medians were robust. The 15.5 % null block is a payment category and must not be dropped.</td>
+</tr>
+<tr>
+<td>Q5</td>
+<td>All engines agree to the cent. Pandas is fastest on one month in memory; Spark amortises a ~2 s overhead and scales; Hadoop Streaming is slowest but memory-bounded, and its combiner removes 99.8–99.9 % of shuffle. The MapReduce job was executed on HDFS with the full data.</td>
+</tr>
+<tr>
+<td>Q6</td>
+<td>Random Forest predicts the trip total within $4.41 RMSE (R² 0.953; 92 % within $5) without using any fare component; airport trips are the weak spot.</td>
+</tr>
+</tbody>
+</table>
+<h3>5.2 Key insights</h3>
+<ol>
+<li><strong>Airports are the revenue engine.</strong> JFK and LaGuardia produce 19 % of revenue from 7 % of trips (mean ticket $81 and $67 vs $23 in Manhattan). JFK also has 5.4 pickups per drop-off, so the airport supply chain (taxi holding lots) drives a large share of driver income.</li>
+<li><strong>Traffic, not demand, limits Manhattan throughput.</strong> Weekday speeds stay at 9.5–10 mph for the whole 9 am–6 pm period, so each cab-hour delivers fewer miles exactly when demand is highest.</li>
+<li><strong>The CBD fee is a broad, small surcharge, not a demand shock.</strong> It applies to three quarters of trips, but trip volume kept growing after 5 January. The short intra-Manhattan hops with &gt; 98 % fee incidence are where riders notice it most, relative to fare.</li>
+<li><strong>Data quality changes conclusions.</strong> Raw averages overstate trip length by 85 %, and the 15.5 % null block is a real payment category. Cleaning rules and imputation choices must be documented and kept stable for any reporting.</li>
+<li><strong>Recorded tipping reflects payment technology.</strong> Cash tips are invisible, and short card fares get the highest percentages (consistent with preset tip buttons). Tip generosity cannot be predicted well from the trip itself.</li>
+<li><strong>Engine choice depends on scale, not fashion.</strong> For one month, Pandas is 6–12× faster than the distributed engines. Spark's advantage appears once data exceeds memory or the workflow is iterative (MLlib), and Hadoop's combiner shows why map-side aggregation matters for network-bound clusters.</li>
+</ol>
+<h3>5.3 Recommendations</h3>
+<ol>
+<li><strong>Fleet operators — rebalance toward airports and away from sinks.</strong> Use the zone flow-imbalance table to route empty cabs from net-sink residential zones (East Harlem, Clinton West) to JFK, LaGuardia and Penn Station (net outflow 108k, 56k and 43k trips in January).</li>
+<li><strong>Regulator (TLC/MTA) — monitor the CBD fee with a weekday-matched, multi-month dashboard.</strong> January shows no demand loss, but the pre-period is too short and festive for causal claims. Extend the same Spark pipeline to February–June 2025 and compare against 2024 to measure real elasticity, especially on short Midtown trips.</li>
+<li><strong>Upfront pricing — deploy the Random Forest fare model with an airport-specific add-on.</strong> It is accurate within $5 for 92 % of trips. Add toll and flat-fare features for the JFK/LGA/EWR segment (current RMSE $10) before using it for rider quotes, and use large residuals to flag possible meter fraud or data errors.</li>
+<li><strong>Data governance — fix the data at the source.</strong> Ask vendors to populate the five null fields for flex-fare trips, capture cash tips, and reject records with negative durations or impossible distances at ingestion. Keep the documented cleaning waterfall as the standard pre-processing step.</li>
+</ol>
+<h3>5.4 Limitations</h3>
+<ul>
+<li>One month of one city. Seasonality, weather and events are not covered, and the four-day pre-CBD window is a holiday period, so the policy analysis is descriptive, not causal.</li>
+<li>Everything ran on a single node (pseudo-distributed HDFS, MapReduce local job runner, Spark local[*]), so absolute timings would differ on a multi-node cluster. The multi-size benchmark and the HDFS MapReduce run were done on different machines; their timings should not be compared with each other.</li>
+<li>Cash tips are not recorded, which biases all tipping analysis toward card riders.</li>
+<li>The ML models use one train/test split without cross-validation (tuning used a validation split). Airport fares and tipping lack important explanatory variables.</li>
+</ul>
+<h3>5.5 Conclusion</h3>
+<p>The project delivered a complete, reproducible pipeline: HDFS storage, PySpark cleaning and Spark SQL exploration, a four-engine correctness and performance study, and Spark MLlib models. It produced evidence-based answers to all six questions. Its two main lessons are that careful distributed cleaning is a prerequisite for trustworthy taxi analytics, and that the right engine depends on data size: Pandas for one month in memory, Spark once the data or the workflow outgrows a single machine.</p>
+<h3>Appendix — Reproducibility</h3>
+<p>Code, executed notebooks, logs and outputs are in the submitted folder. See <code>README.md</code> for the setup and run commands, and <code>requirements.txt</code> for the Python libraries (PySpark 4.3.0 with JDK 17/21, Hadoop 3.4.2).</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Scripts</th>
+<th>Notebook</th>
+<th>Logs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>scripts/01_download_and_verify.py</code>, <code>02_upload_to_hdfs.sh</code></td>
+<td><code>phase1_dataset_and_hdfs.ipynb</code></td>
+<td><code>logs/01_*.log</code>, <code>logs/02_*.log</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>scripts/04_pyspark_cleaning_eda.py</code></td>
+<td><code>phase2_cleaning_eda.ipynb</code></td>
+<td><code>logs/phase2/</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>scripts/phase3/mapper.py</code>, <code>combiner.py</code>, <code>reducer.py</code>, <code>run_hadoop_streaming_hdfs.py</code>, <code>run_hadoop_streaming.sh</code>, <code>task_*.py</code>, <code>run_benchmarks.py</code></td>
+<td><code>phase3_mapreduce_vs_spark.ipynb</code></td>
+<td><code>logs/phase3/</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>scripts/phase4/*.py</code></td>
+<td><code>phase4_mllib.ipynb</code></td>
+<td><code>logs/phase4/</code></td>
+</tr>
+</tbody>
+</table></body></html>

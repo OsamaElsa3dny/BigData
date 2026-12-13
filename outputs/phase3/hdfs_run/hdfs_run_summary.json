@@ -1,0 +1,104 @@
+[
+  {
+    "label": "10k",
+    "input": "/bigdata_project/sample/yellow_tripdata_2025-01_sample_10k.csv",
+    "output": "/bigdata_project/outputs/phase3_mr_10k",
+    "combiner": true,
+    "elapsed_seconds": 3.385,
+    "success": true,
+    "counters": {
+      "Map input records": 10001,
+      "Map output records": 9393,
+      "Map output bytes": 242730,
+      "Map output materialized bytes": 8057,
+      "Combine input records": 9393,
+      "Combine output records": 170,
+      "Reduce input records": 170,
+      "Reduce shuffle bytes": 8057,
+      "Reduce output records": 170,
+      "Bytes Read": 1094922,
+      "Bytes Written": 11870,
+      "HDFS: Number of bytes read": 2189844,
+      "HDFS: Number of bytes written": 11870,
+      "HDFS: Number of read operations": 15
+    },
+    "correctness": {
+      "reference": "outputs\\phase3\\10k\\pandas_result.csv",
+      "zones": 170,
+      "zones_ref": 170,
+      "valid_trips": 9393,
+      "total_revenue": 253125.15,
+      "trip_counts_identical": true,
+      "max_abs_revenue_diff": 0.0,
+      "passed": true
+    }
+  },
+  {
+    "label": "full_3.48M",
+    "input": "/bigdata_project/raw/csv/yellow_tripdata_2025-01.csv",
+    "output": "/bigdata_project/outputs/phase3_mr_full",
+    "combiner": true,
+    "elapsed_seconds": 20.625,
+    "success": true,
+    "counters": {
+      "Map input records": 3475227,
+      "Map output records": 3253672,
+      "Map output bytes": 84101740,
+      "Map output materialized bytes": 50509,
+      "Combine input records": 3253672,
+      "Combine output records": 747,
+      "Reduce input records": 747,
+      "Reduce shuffle bytes": 50509,
+      "Reduce output records": 259,
+      "Bytes Read": 388104139,
+      "Bytes Written": 20446,
+      "HDFS: Number of bytes read": 1178873750,
+      "HDFS: Number of bytes written": 20446,
+      "HDFS: Number of read operations": 35
+    },
+    "correctness": {
+      "reference": "outputs\\phase3\\full_3.48M\\pandas_result.csv",
+      "zones": 259,
+      "zones_ref": 259,
+      "valid_trips": 3253672,
+      "total_revenue": 87234133.41,
+      "trip_counts_identical": true,
+      "max_abs_revenue_diff": 0.0,
+      "passed": true
+    }
+  },
+  {
+    "label": "full_3.48M_no_combiner",
+    "input": "/bigdata_project/raw/csv/yellow_tripdata_2025-01.csv",
+    "output": "/bigdata_project/outputs/phase3_mr_full_no_combiner",
+    "combiner": false,
+    "elapsed_seconds": 21.617,
+    "success": true,
+    "counters": {
+      "Map input records": 3475227,
+      "Map output records": 3253672,
+      "Map output bytes": 84101740,
+      "Map output materialized bytes": 90609102,
+      "Combine input records": 0,
+      "Combine output records": 0,
+      "Reduce input records": 3253672,
+      "Reduce shuffle bytes": 90609102,
+      "Reduce output records": 259,
+      "Bytes Read": 388104139,
+      "Bytes Written": 20446,
+      "HDFS: Number of bytes read": 1178873750,
+      "HDFS: Number of bytes written": 20446,
+      "HDFS: Number of read operations": 35
+    },
+    "correctness": {
+      "reference": "outputs\\phase3\\full_3.48M\\pandas_result.csv",
+      "zones": 259,
+      "zones_ref": 259,
+      "valid_trips": 3253672,
+      "total_revenue": 87234133.41,
+      "trip_counts_identical": true,
+      "max_abs_revenue_diff": 0.0,
+      "passed": true
+    }
+  }
+]

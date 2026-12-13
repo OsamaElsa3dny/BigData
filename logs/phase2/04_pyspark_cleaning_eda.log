@@ -1,0 +1,521 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\testing\utils.py:127: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+Raw rows: 3,475,226 | columns: 20
+root
+ |-- VendorID: integer (nullable = true)
+ |-- tpep_pickup_datetime: timestamp (nullable = true)
+ |-- tpep_dropoff_datetime: timestamp (nullable = true)
+ |-- passenger_count: integer (nullable = true)
+ |-- trip_distance: double (nullable = true)
+ |-- RatecodeID: integer (nullable = true)
+ |-- store_and_fwd_flag: string (nullable = true)
+ |-- PULocationID: integer (nullable = true)
+ |-- DOLocationID: integer (nullable = true)
+ |-- payment_type: integer (nullable = true)
+ |-- fare_amount: double (nullable = true)
+ |-- extra: double (nullable = true)
+ |-- mta_tax: double (nullable = true)
+ |-- tip_amount: double (nullable = true)
+ |-- tolls_amount: double (nullable = true)
+ |-- improvement_surcharge: double (nullable = true)
+ |-- total_amount: double (nullable = true)
+ |-- congestion_surcharge: double (nullable = true)
+ |-- Airport_fee: double (nullable = true)
+ |-- cbd_congestion_fee: double (nullable = true)
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+--- Cleaning waterfall ---
+  Missing key fields             removed         0
+  Pickup outside Jan 2025        removed        22
+  Duration not 1-180 min         removed    41,488
+  Distance not in (0, 100] mi    removed    64,507
+  Fare not in (0, 500] $         removed   127,553
+  Negative tip/surcharge/toll    removed       101
+  Total amount <= 0              removed        14
+  Speed > 80 mph                 removed       181
+  Passengers > 6                 removed         8
+  Invalid zone ID                removed         0
+  Exact duplicates               removed         0
+  Business-key duplicates        removed         1
+                                                                                
+Rows after cleaning: 3,241,351 (93.27% retained)
+                                                                                                                                                                IQR outliers (flagged, kept): {
+ "trip_distance": {
+  "q1": 1.02,
+  "q3": 3.15,
+  "lower_fence": -2.175,
+  "upper_fence": 6.345,
+  "outliers": 398744,
+  "outlier_pct": 12.3
+ },
+ "fare_amount": {
+  "q1": 8.6,
+  "q3": 19.8,
+  "lower_fence": -8.2,
+  "upper_fence": 36.6,
+  "outliers": 303090,
+  "outlier_pct": 9.35
+ },
+ "duration_min": {
+  "q1": 7.367,
+  "q3": 18.333,
+  "lower_fence": -9.083,
+  "upper_fence": 34.783,
+  "outliers": 182283,
+  "outlier_pct": 5.62
+ },
+ "tip_amount": {
+  "q1": 0.0,
+  "q3": 4.0,
+  "lower_fence": -6.0,
+  "upper_fence": 10.0,
+  "outliers": 166968,
+  "outlier_pct": 5.15
+ }
+}
+                                                                                +-------+-----------------+------------------+------------------+------------------+------------------+
+|summary|    trip_distance|       fare_amount|        tip_amount|      total_amount|      duration_min|
++-------+-----------------+------------------+------------------+------------------+------------------+
+|  count|          3241351|           3241351|           3241351|           3241351|           3241351|
+|   mean|3.173901854504522|17.906346501813363| 3.120578521116801|26.771596673732226| 14.71539060410304|
+| stddev|  4.1382916070982|16.082619219673976|3.7376090121160206| 20.28627136021812|11.331917760613592|
+|    min|             0.01|              0.01|               0.0|              1.01|               1.0|
+|    25%|             1.02|               8.6|               0.0|             15.95| 7.366666666666666|
+|    50%|              1.7|              12.8|               2.6|             20.35|11.716666666666667|
+|    75%|             3.15|              19.8|               4.0|             28.23|             18.35|
+|    max|             98.5|             500.0|             400.0|            602.95|179.96666666666667|
++-------+-----------------+------------------+------------------+------------------+------------------+
+
+Skewness: {'trip_distance': 3.147, 'duration_min': 2.497, 'fare_amount': 3.616, 'tip_amount': 4.805, 'total_amount': 3.395, 'speed_mph': 1.97}
+
+--- overview ---
++-------+---------+-----------+--------+---------+-------------+----+-------------+
+|trips  |avg_miles|avg_minutes|avg_fare|avg_total|revenue      |days|trips_per_day|
++-------+---------+-----------+--------+---------+-------------+----+-------------+
+|3241351|3.17     |14.72      |17.91   |26.77    |8.677614165E7|31  |104560.0     |
++-------+---------+-----------+--------+---------+-------------+----+-------------+
+
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+
+--- hourly_weekday_weekend ---
++-----------+----------+------+-------------+---------+
+|pickup_hour|is_weekend|trips |avg_speed_mph|avg_total|
++-----------+----------+------+-------------+---------+
+|0          |0         |39632 |16.22        |30.88    |
+|1          |0         |22832 |15.38        |29.07    |
+|2          |0         |14590 |15.12        |27.13    |
+|3          |0         |9794  |16.19        |27.81    |
+|4          |0         |9490  |19.24        |34.13    |
+|5          |0         |16518 |18.47        |33.86    |
+|6          |0         |40141 |14.92        |28.24    |
+|7          |0         |86987 |11.89        |25.94    |
+|8          |0         |118410|10.1         |24.94    |
+|9          |0         |112931|9.92         |25.41    |
+|10         |0         |109960|9.89         |26.19    |
+|11         |0         |114398|9.53         |25.94    |
+|12         |0         |123217|9.78         |26.21    |
+|13         |0         |128950|9.91         |26.74    |
+|14         |0         |142425|9.73         |27.52    |
+|15         |0         |152645|9.54         |27.3     |
+|16         |0         |149466|9.84         |29.88    |
+|17         |0         |176099|9.52         |27.97    |
+|18         |0         |183202|9.87         |26.57    |
+|19         |0         |151997|11.24        |27.32    |
+|20         |0         |143978|12.43        |26.52    |
+|21         |0         |152427|12.62        |26.52    |
+|22         |0         |127802|12.82        |26.84    |
+|23         |0         |86201 |14.26        |27.89    |
+|0          |1         |46559 |12.74        |24.18    |
+|1          |1         |36439 |12.85        |22.67    |
+|2          |1         |25420 |13.18        |22.18    |
+|3          |1         |15571 |14.33        |23.17    |
+|4          |1         |8270  |16.36        |26.69    |
+|5          |1         |3828  |21.57        |37.77    |
+|6          |1         |6234  |20.38        |33.75    |
+|7          |1         |9418  |19.52        |33.17    |
+|8          |1         |14942 |16.41        |27.39    |
+|9          |1         |23775 |14.71        |24.92    |
+|10         |1         |32546 |13.51        |24.1     |
+|11         |1         |39386 |12.25        |23.87    |
+|12         |1         |44597 |11.63        |24.45    |
+|13         |1         |48834 |11.07        |25.53    |
+|14         |1         |50709 |11.0         |26.19    |
+|15         |1         |51029 |10.99        |27.0     |
++-----------+----------+------+-------------+---------+
+only showing top 40 rows
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+
+--- day_of_week ---
++-------+----------+------+------+-------------+---------+
+|day_num|pickup_day|trips |n_days|trips_per_day|avg_total|
++-------+----------+------+------+-------------+---------+
+|1      |Sun       |377426|4     |94357.0      |26.76    |
+|2      |Mon       |342221|4     |85555.0      |28.09    |
+|3      |Tue       |424778|4     |106195.0     |26.65    |
+|4      |Wed       |535182|5     |107036.0     |26.69    |
+|5      |Thu       |569763|5     |113953.0     |27.22    |
+|6      |Fri       |542148|5     |108430.0     |27.0     |
+|7      |Sat       |449833|4     |112458.0     |25.13    |
++-------+----------+------+------+-------------+---------+
+
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+
+--- borough ---
++-------------+-------+--------------+-----------+-----------------+---------+---------+
+|PU_Borough   |trips  |trip_share_pct|revenue    |revenue_share_pct|avg_miles|avg_total|
++-------------+-------+--------------+-----------+-----------------+---------+---------+
+|Manhattan    |2899244|89.45         |6.5935078E7|75.98            |2.27     |22.74    |
+|Queens       |266091 |8.21          |1.8523258E7|21.35            |12.27    |69.61    |
+|Brooklyn     |55128  |1.7           |1637427.0  |1.89             |5.45     |29.7     |
+|Bronx        |12689  |0.39          |424964.0   |0.49             |7.55     |33.49    |
+|Unknown      |7601   |0.23          |213573.0   |0.25             |3.38     |28.1     |
+|N/A          |376    |0.01          |31446.0    |0.04             |11.2     |83.63    |
+|Staten Island|198    |0.01          |7978.0     |0.01             |8.73     |40.29    |
+|EWR          |24     |0.0           |2419.0     |0.0              |12.29    |100.79   |
++-------------+-------+--------------+-----------+-----------------+---------+---------+
+
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+
+--- top_pickup_zones ---
++----------------------------+----------+------+-----------+---------+
+|PU_Zone                     |PU_Borough|trips |revenue    |avg_total|
++----------------------------+----------+------+-----------+---------+
+|JFK Airport                 |Queens    |133341|1.0818457E7|81.13    |
+|LaGuardia Airport           |Queens    |86144 |5758162.0  |66.84    |
+|Midtown Center              |Manhattan |160967|3854762.0  |23.95    |
+|Times Sq/Theatre District   |Manhattan |117964|3162486.0  |26.81    |
+|Upper East Side South       |Manhattan |157636|3133890.0  |19.88    |
+|Upper East Side North       |Manhattan |149416|3032448.0  |20.3     |
+|Penn Station/Madison Sq West|Manhattan |113918|2731235.0  |23.98    |
+|Midtown East                |Manhattan |112366|2652819.0  |23.61    |
+|Lincoln Square East         |Manhattan |105777|2287515.0  |21.63    |
+|Midtown North               |Manhattan |91319 |2206662.0  |24.16    |
+|East Chelsea                |Manhattan |85484 |2101337.0  |24.58    |
+|Murray Hill                 |Manhattan |89389 |2058958.0  |23.03    |
+|Union Sq                    |Manhattan |90116 |1962751.0  |21.78    |
+|Upper West Side South       |Manhattan |91654 |1939391.0  |21.16    |
+|Clinton East                |Manhattan |78826 |1813640.0  |23.01    |
++----------------------------+----------+------+-----------+---------+
+
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+
+--- top_routes ---
++----------------------------+-------------------------+-----+---------+-----------+
+|PU_Zone                     |DO_Zone                  |trips|avg_total|avg_minutes|
++----------------------------+-------------------------+-----+---------+-----------+
+|Upper East Side South       |Upper East Side North    |24343|15.6     |7.2        |
+|Upper East Side North       |Upper East Side South    |21314|15.78    |7.7        |
+|Midtown Center              |Upper East Side South    |11151|17.64    |8.8        |
+|Upper East Side South       |Midtown Center           |9892 |17.7     |9.6        |
+|Midtown Center              |Upper East Side North    |9575 |22.26    |12.7       |
+|Upper West Side South       |Upper West Side North    |9308 |13.77    |5.2        |
+|Lincoln Square East         |Upper West Side South    |8926 |14.97    |6.1        |
+|Upper West Side South       |Lincoln Square East      |8552 |14.42    |5.9        |
+|Lenox Hill West             |Upper East Side North    |8542 |15.6     |7.7        |
+|Penn Station/Madison Sq West|Times Sq/Theatre District|8194 |19.48    |12.3       |
++----------------------------+-------------------------+-----+---------+-----------+
+
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+
+--- borough_od_matrix ---
++-------------+-------------+-------+
+|PU_Borough   |DO_Borough   |trips  |
++-------------+-------------+-------+
+|Brooklyn     |Manhattan    |15782  |
+|Brooklyn     |Bronx        |1113   |
+|Bronx        |Brooklyn     |1020   |
+|Manhattan    |Staten Island|248    |
+|Manhattan    |Bronx        |8549   |
+|Queens       |Bronx        |5724   |
+|Manhattan    |EWR          |5981   |
+|Brooklyn     |Queens       |6050   |
+|Staten Island|Staten Island|41     |
+|Manhattan    |Manhattan    |2749577|
+|Bronx        |Manhattan    |5977   |
+|Staten Island|Manhattan    |39     |
+|Queens       |Queens       |62178  |
+|Queens       |Manhattan    |148960 |
+|Queens       |Brooklyn     |41352  |
+|Queens       |EWR          |221    |
+|Manhattan    |Queens       |69865  |
+|Manhattan    |Brooklyn     |55306  |
+|Bronx        |Bronx        |4682   |
+|Brooklyn     |Staten Island|75     |
+|Queens       |Staten Island|261    |
+|Brooklyn     |Brooklyn     |32017  |
+|Brooklyn     |EWR          |40     |
+|Bronx        |Queens       |985    |
+|Staten Island|Brooklyn     |108    |
+|Bronx        |EWR          |1      |
+|EWR          |EWR          |3      |
+|EWR          |Brooklyn     |2      |
+|Staten Island|Queens       |5      |
+|EWR          |Manhattan    |9      |
+|Staten Island|EWR          |2      |
+|EWR          |Staten Island|2      |
++-------------+-------------+-------+
+
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+
+--- top_zone_per_borough ---
++-------------+--------------------------------+------+---+
+|PU_Borough   |PU_Zone                         |trips |rnk|
++-------------+--------------------------------+------+---+
+|Bronx        |Mott Haven/Port Morris          |1113  |1  |
+|Bronx        |East Concourse/Concourse Village|694   |2  |
+|Bronx        |West Concourse                  |604   |3  |
+|Brooklyn     |Williamsburg (North Side)       |2627  |1  |
+|Brooklyn     |Crown Heights North             |2590  |2  |
+|Brooklyn     |East New York                   |2377  |3  |
+|EWR          |Newark Airport                  |24    |1  |
+|Manhattan    |Midtown Center                  |160967|1  |
+|Manhattan    |Upper East Side South           |157636|2  |
+|Manhattan    |Upper East Side North           |149416|3  |
+|N/A          |Outside of NYC                  |376   |1  |
+|Queens       |JFK Airport                     |133341|1  |
+|Queens       |LaGuardia Airport               |86144 |2  |
+|Queens       |East Elmhurst                   |9199  |3  |
+|Staten Island|Arrochar/Fort Wadsworth         |77    |1  |
+|Staten Island|Stapleton                       |27    |2  |
+|Staten Island|South Beach/Dongan Hills        |23    |3  |
+|Unknown      |N/A                             |7601  |1  |
++-------------+--------------------------------+------+---+
+
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+
+--- distance_bucket ---
++---------------+-------+---------+--------+-------------+-----------+
+|distance_bucket|trips  |share_pct|avg_fare|fare_per_mile|avg_minutes|
++---------------+-------+---------+--------+-------------+-----------+
+|0-1 mi         |756429 |23.34    |7.59    |30.27        |6.1        |
+|1-3 mi         |1622542|50.06    |12.88   |7.6          |12.1       |
+|3-5 mi         |362427 |11.18    |21.77   |5.81         |20.1       |
+|5-10 mi        |273822 |8.45     |33.19   |4.67         |25.3       |
+|10+ mi         |226131 |6.98     |63.76   |4.05         |41.2       |
++---------------+-------+---------+--------+-------------+-----------+
+
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+
+--- daily_cbd ---
++-----------+------+-------------+---------+--------+---------+------------+
+|pickup_date|trips |cbd_share_pct|avg_total|avg_fare|revenue  |trips_7d_avg|
++-----------+------+-------------+---------+--------+---------+------------+
+|2025-01-01 |80605 |0.0          |28.45    |20.1    |2293574.0|80605.0     |
+|2025-01-02 |80277 |0.0          |29.42    |20.21   |2362077.0|80441.0     |
+|2025-01-03 |86693 |0.0          |27.96    |19.0    |2423990.0|82525.0     |
+|2025-01-04 |93392 |0.42         |26.63    |18.48   |2487371.0|85242.0     |
+|2025-01-05 |75715 |66.79        |29.22    |19.93   |2212229.0|83336.0     |
+|2025-01-06 |76495 |66.3         |28.71    |19.05   |2195813.0|82196.0     |
+|2025-01-07 |95433 |70.33        |26.86    |17.57   |2563359.0|84087.0     |
+|2025-01-08 |106848|72.47        |26.28    |17.17   |2807851.0|87836.0     |
+|2025-01-09 |111590|72.74        |26.8     |17.58   |2990333.0|92309.0     |
+|2025-01-10 |104500|72.12        |27.16    |17.88   |2837922.0|94853.0     |
+|2025-01-11 |115380|77.58        |25.05    |16.84   |2890571.0|97994.0     |
+|2025-01-12 |96431 |75.91        |27.1     |18.42   |2613107.0|100954.0    |
+|2025-01-13 |94213 |72.3         |27.46    |18.05   |2587554.0|103485.0    |
+|2025-01-14 |113518|74.59        |26.55    |17.37   |3014340.0|106069.0    |
+|2025-01-15 |117670|74.4         |26.66    |17.52   |3136748.0|107615.0    |
+|2025-01-16 |128497|75.2         |27.09    |17.92   |3480819.0|110030.0    |
+|2025-01-17 |111118|73.15        |27.3     |18.13   |3034012.0|110975.0    |
+|2025-01-18 |112353|77.48        |24.69    |16.78   |2774452.0|110543.0    |
+|2025-01-19 |109040|76.06        |24.59    |17.12   |2681782.0|112344.0    |
+|2025-01-20 |83660 |67.98        |28.7     |19.86   |2401308.0|110837.0    |
+|2025-01-21 |109019|71.76        |26.87    |17.88   |2929307.0|110194.0    |
+|2025-01-22 |117406|74.11        |26.08    |17.23   |3061498.0|110156.0    |
+|2025-01-23 |126482|74.67        |26.52    |17.56   |3354739.0|109868.0    |
+|2025-01-24 |119154|72.95        |26.43    |17.49   |3149086.0|111016.0    |
+|2025-01-25 |128708|78.75        |24.5     |16.65   |3153862.0|113353.0    |
+|2025-01-26 |96240 |75.41        |26.95    |18.43   |2593354.0|111524.0    |
+|2025-01-27 |87853 |70.3         |27.66    |18.26   |2429670.0|112123.0    |
+|2025-01-28 |106808|73.25        |26.34    |17.28   |2813142.0|111807.0    |
+|2025-01-29 |112653|74.43        |26.49    |17.38   |2984228.0|111128.0    |
+|2025-01-30 |122917|74.96        |27.03    |17.9    |3322724.0|110619.0    |
+|2025-01-31 |120683|73.05        |26.48    |17.67   |3195318.0|110837.0    |
++-----------+------+-------------+---------+--------+---------+------------+
+
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+
+--- cbd_pre_post ---
++----------------+----+-------------+-------------+--------+---------+---------+------------------------+
+|period          |days|trips_per_day|cbd_share_pct|avg_fare|avg_total|avg_miles|avg_congestion_surcharge|
++----------------+----+-------------+-------------+--------+---------+---------+------------------------+
+|Before (Jan 1-4)|4   |85242.0      |0.11         |19.4    |28.06    |3.59     |2.17                    |
+|After (Jan 5-31)|27  |107422.0     |73.61        |17.73   |26.62    |3.13     |2.017                   |
++----------------+----+-------------+-------------+--------+---------+---------+------------------------+
+
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+
+--- cbd_pre_post_weekday_matched ---
++--------------------------------+----+-------------+---------+-------------+
+|period                          |days|trips_per_day|avg_total|cbd_share_pct|
++--------------------------------+----+-------------+---------+-------------+
+|Thu-Fri Jan 9-10 & 16-17 (after)|4   |113926.0     |27.09    |73.39        |
+|Thu-Fri Jan 2-3 (before)        |2   |83485.0      |28.66    |0.0          |
++--------------------------------+----+-------------+---------+-------------+
+
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+
+--- cbd_by_pickup_borough ---
++-------------+-------+-------------+------------------+
+|PU_Borough   |trips  |cbd_share_pct|cbd_fees_collected|
++-------------+-------+-------------+------------------+
+|Manhattan    |2600404|77.85        |1518341.0         |
+|Queens       |231306 |41.34        |71714.0           |
+|Brooklyn     |49740  |18.7         |6975.0            |
+|Bronx        |11675  |8.24         |722.0             |
+|Unknown      |6748   |65.81        |3331.0            |
+|N/A          |306    |17.97        |41.0              |
+|Staten Island|186    |15.59        |22.0              |
+|EWR          |19     |42.11        |6.0               |
++-------------+-------+-------------+------------------+
+
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+
+--- cbd_top_corridors ---
++----------------------------+----------------------------+-----+-------------+--------+
+|PU_Zone                     |DO_Zone                     |trips|cbd_share_pct|cbd_fees|
++----------------------------+----------------------------+-----+-------------+--------+
+|Midtown Center              |Upper East Side South       |10280|99.6         |7682.0  |
+|Upper East Side South       |Midtown Center              |9042 |98.8         |6698.0  |
+|Midtown Center              |Upper East Side North       |8808 |99.5         |6572.0  |
+|Upper East Side North       |Midtown Center              |7151 |98.2         |5267.0  |
+|Penn Station/Madison Sq West|Times Sq/Theatre District   |7040 |99.2         |5239.0  |
+|Upper East Side South       |Midtown East                |6999 |95.9         |5034.0  |
+|Midtown East                |Upper East Side South       |6205 |99.4         |4624.0  |
+|Penn Station/Madison Sq West|Midtown Center              |6171 |99.2         |4591.0  |
+|Times Sq/Theatre District   |Penn Station/Madison Sq West|6043 |99.4         |4503.0  |
+|Midtown Center              |Union Sq                    |5760 |99.6         |4301.0  |
++----------------------------+----------------------------+-----+-------------+--------+
+
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+
+--- payment ---
++-------------------+-------+---------+-------+-----------+----------+
+|payment            |trips  |share_pct|avg_tip|avg_tip_pct|tipped_pct|
++-------------------+-------+---------+-------+-----------+----------+
+|Credit card        |2418754|74.62    |4.09   |26.11      |94.36     |
+|Flex fare / unknown|412389 |12.72    |0.55   |2.74       |12.58     |
+|Cash               |364695 |11.25    |0.0    |0.0        |0.01      |
+|Dispute            |34137  |1.05     |0.01   |0.03       |0.11      |
+|No charge          |11376  |0.35     |0.0    |0.02       |0.05      |
++-------------------+-------+---------+-------+-----------+----------+
+
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+
+--- tip_by_distance ---
++---------------+-------+-------+--------------+-----------+
+|distance_bucket|trips  |avg_tip|median_tip_pct|avg_tip_pct|
++---------------+-------+-------+--------------+-----------+
+|0-1 mi         |586188 |2.29   |33.19         |32.47      |
+|1-3 mi         |1223642|3.2    |27.48         |25.8       |
+|3-5 mi         |246593 |4.68   |24.41         |21.71      |
+|5-10 mi        |184146 |7.17   |23.36         |20.84      |
+|10+ mi         |178185 |12.09  |22.22         |18.89      |
++---------------+-------+-------+--------------+-----------+
+
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+
+--- tip_by_hour ---
++-----------+-----------+-------+
+|pickup_hour|avg_tip_pct|avg_tip|
++-----------+-----------+-------+
+|0          |25.95      |4.24   |
+|1          |25.89      |3.79   |
+|2          |25.63      |3.55   |
+|3          |25.59      |3.66   |
+|4          |24.86      |4.75   |
+|5          |23.31      |5.02   |
+|6          |23.28      |4.04   |
+|7          |23.93      |3.8    |
+|8          |24.46      |3.63   |
+|9          |24.88      |3.75   |
+|10         |25.24      |3.88   |
+|11         |25.21      |3.86   |
+|12         |25.37      |3.93   |
+|13         |25.22      |4.06   |
+|14         |25.16      |4.19   |
+|15         |25.07      |4.18   |
+|16         |27.23      |4.43   |
+|17         |27.74      |4.19   |
+|18         |28.01      |4.01   |
+|19         |27.89      |4.13   |
+|20         |26.91      |4.19   |
+|21         |26.82      |4.25   |
+|22         |26.39      |4.29   |
+|23         |26.0       |4.39   |
++-----------+-----------+-------+
+
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+
+--- tip_airport_vs_city ---
++----------------+-------+-------+-----------+---------+
+|segment         |trips  |avg_tip|avg_tip_pct|avg_total|
++----------------+-------+-------+-----------+---------+
+|Airport trip    |218205 |11.86  |21.85      |81.38    |
+|Non-airport trip|2200549|3.32   |26.54      |22.56    |
++----------------+-------+-------+-----------+---------+
+
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+
+--- tip_by_borough ---
++----------+-------+-----------+-------+
+|PU_Borough|trips  |avg_tip_pct|avg_tip|
++----------+-------+-----------+-------+
+|Manhattan |2190804|26.81      |3.5    |
+|Unknown   |6188   |25.97      |4.4    |
+|Queens    |194431 |21.14      |11.09  |
+|Brooklyn  |21712  |6.13       |1.23   |
+|Bronx     |5365   |1.04       |0.31   |
++----------+-------+-----------+-------+
+
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+
+--- zone_flow_imbalance (top net outflow / inflow) ---
+                         zone  pickups  dropoffs  net_outflow  pickup_dropoff_ratio
+                  JFK Airport   133341     24796       108545                  5.38
+            LaGuardia Airport    86144     30032        56112                  2.87
+ Penn Station/Madison Sq West   113918     70506        43412                  1.62
+               Midtown Center   160967    123935        37032                  1.30
+                 Midtown East   112366     88578        23788                  1.27
+    Times Sq/Theatre District   117964     99581        18383                  1.18
+      Greenwich Village South    50186     33847        16339                  1.48
+                 West Village    72784     58433        14351                  1.25
+      Two Bridges/Seward Park     5066     15358       -10292                  0.33
+              Lenox Hill West    77638     88424       -10786                  0.88
+            East Harlem North     7744     20468       -12724                  0.38
+Sutton Place/Turtle Bay North    54685     67886       -13201                  0.81
+          UN/Turtle Bay South    33836     47644       -13808                  0.71
+          Lincoln Square West    36077     49938       -13861                  0.72
+                 Clinton West    16647     31701       -15054                  0.53
+            East Harlem South    21101     38091       -16990                  0.55
+C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Lib\site-packages\pyspark\sql\pandas\conversion.py:324: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+Saved figures: ['01_cleaning_waterfall_and_before_after.png', '02_hourly_demand_weekday_weekend.png', '03_daily_trips_cbd_rollout.png', '04_borough_trips_vs_revenue.png', '05_top_pickup_zones_revenue.png', '06_borough_od_heatmap.png', '07_cbd_fee_impact.png', '08_payment_and_tipping.png', '09_tip_pct_by_hour.png', '10_speed_by_hour.png', '11_distributions.png', '12_correlation_matrix.png']
+                                                                                Cleaned Parquet written to: C:\Users\nadaa\OneDrive\Desktop\BigData\data\processed\yellow_tripdata_2025-01_clean.parquet
+Phase 2 finished in 69.4s
+spark.stop() called - session closed cleanly.

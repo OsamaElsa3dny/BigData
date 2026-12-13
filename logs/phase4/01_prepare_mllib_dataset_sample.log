@@ -1,0 +1,35 @@
+==================================================================================
+PHASE 4 (TEAM 4 / ROLE A) — MLLIB DATASET CLEANING & FEATURE PREPARATION
+Timestamp    : 2026-12-13 20:50:11 UTC
+Mode         : sample
+Spark Version: 4.3.0
+Python       : C:\Users\nadaa\OneDrive\Desktop\BigData\.venv\Scripts\python.exe
+JAVA_HOME    : C:\Users\nadaa\OneDrive\Desktop\BigData\.tools\jdk-21.0.13.1+2
+==================================================================================
+
+[1] INPUT SOURCES
+  - Trips Source : C:\Users\nadaa\OneDrive\Desktop\BigData\data\sample\yellow_tripdata_2025-01_sample_10k.csv
+  - Zones Lookup : C:\Users\nadaa\OneDrive\Desktop\BigData\data\lookup\taxi_zone_lookup.csv
+
+[2] DISTRIBUTED DATA CLEANING WATERFALL
+  Raw Input Records : 10,000
+  - 1. Non-null core timestamps/zones/amounts          | removed         0 | remaining     10,000
+  - 2. Strict January 2025 pickup window               | removed         0 | remaining     10,000
+  - 3. Valid trip duration [1, 180] min                | removed       120 | remaining      9,880
+  - 4. Valid trip distance (0, 100] miles              | removed       178 | remaining      9,702
+  - 5. Valid monetary ranges (fare, total, tip, tolls) | removed       344 | remaining      9,358
+  - 6. Plausible average speed [0.5, 100] mph          | removed        18 | remaining      9,340
+  - 7. Valid TLC LocationIDs [1, 265]                  | removed         0 | remaining      9,340
+
+[3] POST-CLEANING SUMMARY & VERACITY IMPACT (Q4 -> PHASE 4 HANDOFF)
+  - Cleaned Records Retained : 9,340 / 10,000 (93.40%)
+  - Total Removed Anomalies  : 660 (6.60%)
+  - Mean Trip Distance       : Raw 3.13 mi -> Cleaned 3.22 mi (Median 1.72 mi)
+  - Mean Base Fare           : Raw $17.06 -> Cleaned $18.04 (Median $12.80)
+  - Mean Total Amount (Target): Raw $25.62 -> Cleaned $26.93 (Median $20.52)
+  - passenger_count Nulls Deferred to MLlib Train-Only Imputer: 1,219 (13.05%)
+  - Credit-Card Subset (Tip Classifier): 6,977 trips (Generous Tip >=20% share = 76.21%)
+
+[4] WRITING CLEANED MLLIB PARQUET -> C:\Users\nadaa\OneDrive\Desktop\BigData\data\processed\yellow_tripdata_2025-01_mllib_sample10k.parquet
+  - Saved Parquet to : C:\Users\nadaa\OneDrive\Desktop\BigData\data\processed\yellow_tripdata_2025-01_mllib_sample10k.parquet (1.81s)
+  - Total Elapsed    : 26.54s

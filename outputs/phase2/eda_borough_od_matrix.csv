@@ -1,0 +1,33 @@
+PU_Borough,DO_Borough,trips
+Brooklyn,Manhattan,15782
+Brooklyn,Bronx,1113
+Bronx,Brooklyn,1020
+Manhattan,Staten Island,248
+Manhattan,Bronx,8549
+Queens,Bronx,5724
+Manhattan,EWR,5981
+Brooklyn,Queens,6050
+Staten Island,Staten Island,41
+Manhattan,Manhattan,2749577
+Bronx,Manhattan,5977
+Staten Island,Manhattan,39
+Queens,Queens,62178
+Queens,Manhattan,148960
+Queens,Brooklyn,41352
+Queens,EWR,221
+Manhattan,Queens,69865
+Manhattan,Brooklyn,55306
+Bronx,Bronx,4682
+Brooklyn,Staten Island,75
+Queens,Staten Island,261
+Brooklyn,Brooklyn,32017
+Brooklyn,EWR,40
+Bronx,Queens,985
+Staten Island,Brooklyn,108
+Bronx,EWR,1
+EWR,EWR,3
+EWR,Brooklyn,2
+Staten Island,Queens,5
+EWR,Manhattan,9
+Staten Island,EWR,2
+EWR,Staten Island,2

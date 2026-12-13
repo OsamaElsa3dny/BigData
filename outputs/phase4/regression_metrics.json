@@ -1,0 +1,348 @@
+{
+  "generated_utc": "2026-12-13 21:01:23 UTC",
+  "task": "Q6 \u2014 Trip Total Fare Regression (total_amount, USD)",
+  "mode": "full",
+  "spark_version": "4.3.0",
+  "input_parquet": "C:\\Users\\nadaa\\OneDrive\\Desktop\\BigData\\data\\processed\\yellow_tripdata_2025-01_mllib.parquet",
+  "total_rows": 3232635,
+  "train_rows": 2585567,
+  "test_rows": 647068,
+  "train_mean_target_usd": 26.7806,
+  "imputed_passenger_count_median": 1.0,
+  "feature_vector_dimension": 63,
+  "leakage_audit": {
+    "task": "Q6_Trip_Total_Fare_Regression",
+    "leakage_check_passed": true,
+    "num_input_feature_columns": 22,
+    "verified_excluded_columns": [
+      "Airport_fee",
+      "Airport_fee_clean",
+      "cbd_congestion_fee",
+      "cbd_congestion_fee_clean",
+      "congestion_surcharge",
+      "congestion_surcharge_clean",
+      "extra",
+      "fare_amount",
+      "improvement_surcharge",
+      "is_generous_tip",
+      "mta_tax",
+      "tip_amount",
+      "tip_pct",
+      "tolls_amount",
+      "total_amount"
+    ],
+    "overlapping_leaky_columns": []
+  },
+  "lr_tuning_grid": [
+    {
+      "regParam": 0.001,
+      "elasticNetParam": 0.0,
+      "validation_rmse": 5.1872
+    },
+    {
+      "regParam": 0.001,
+      "elasticNetParam": 0.5,
+      "validation_rmse": 5.19
+    },
+    {
+      "regParam": 0.001,
+      "elasticNetParam": 1.0,
+      "validation_rmse": 5.1909
+    },
+    {
+      "regParam": 0.01,
+      "elasticNetParam": 0.0,
+      "validation_rmse": 5.1874
+    },
+    {
+      "regParam": 0.01,
+      "elasticNetParam": 0.5,
+      "validation_rmse": 5.1916
+    },
+    {
+      "regParam": 0.01,
+      "elasticNetParam": 1.0,
+      "validation_rmse": 5.1946
+    },
+    {
+      "regParam": 0.1,
+      "elasticNetParam": 0.0,
+      "validation_rmse": 5.1955
+    },
+    {
+      "regParam": 0.1,
+      "elasticNetParam": 0.5,
+      "validation_rmse": 5.2448
+    },
+    {
+      "regParam": 0.1,
+      "elasticNetParam": 1.0,
+      "validation_rmse": 5.3115
+    }
+  ],
+  "lr_intercept": -9.1069,
+  "winning_model_id": "random_forest_regressor",
+  "models": [
+    {
+      "model_id": "baseline_mean",
+      "model_name": "Baseline (Train Mean Predictor)",
+      "hyperparameters": "constant=$26.78",
+      "train_rmse": 20.3115,
+      "test_rmse": 20.2696,
+      "test_mae": 12.6946,
+      "test_r2": -0.0,
+      "within_2usd_pct": 9.29,
+      "within_5usd_pct": 24.63,
+      "train_seconds": 0.01,
+      "inference_seconds": 0.01,
+      "inference_rows_per_sec": 64706800.0
+    },
+    {
+      "model_id": "linear_regression_elasticnet",
+      "model_name": "Linear Regression (ElasticNet Tuned)",
+      "hyperparameters": "regParam=0.001, elasticNetParam=0.0, maxIter=100",
+      "train_rmse": 5.1866,
+      "test_rmse": 5.2234,
+      "test_mae": 2.612,
+      "test_r2": 0.9336,
+      "within_2usd_pct": 61.17,
+      "within_5usd_pct": 88.85,
+      "train_seconds": 15.812,
+      "inference_seconds": 0.721,
+      "inference_rows_per_sec": 896906.4
+    },
+    {
+      "model_id": "random_forest_regressor",
+      "model_name": "Random Forest Regressor",
+      "hyperparameters": "numTrees=30, maxDepth=10, subsamplingRate=0.75",
+      "train_rmse": 4.3941,
+      "test_rmse": 4.4092,
+      "test_mae": 2.1308,
+      "test_r2": 0.9527,
+      "within_2usd_pct": 67.95,
+      "within_5usd_pct": 91.9,
+      "train_seconds": 48.046,
+      "inference_seconds": 1.816,
+      "inference_rows_per_sec": 356330.7
+    },
+    {
+      "model_id": "gbt_regressor",
+      "model_name": "Gradient-Boosted Tree Regressor (GBT)",
+      "hyperparameters": "maxIter=30, maxDepth=6, stepSize=0.1",
+      "train_rmse": 4.4195,
+      "test_rmse": 4.427,
+      "test_mae": 2.1192,
+      "test_r2": 0.9523,
+      "within_2usd_pct": 68.81,
+      "within_5usd_pct": 91.33,
+      "train_seconds": 62.668,
+      "inference_seconds": 1.274,
+      "inference_rows_per_sec": 508034.1
+    }
+  ],
+  "subgroup_analysis": [
+    {
+      "dimension": "Geography / Corridor",
+      "segment": "Manhattan Core (Non-Airport)",
+      "test_trips": 576687,
+      "mean_actual_usd": 21.95,
+      "mean_pred_usd": 21.94,
+      "rmse_usd": 3.2436,
+      "mae_usd": 1.7259,
+      "within_5usd_pct": 95.27
+    },
+    {
+      "dimension": "Geography / Corridor",
+      "segment": "Airport Corridor (JFK/LGA/EWR)",
+      "test_trips": 54917,
+      "mean_actual_usd": 77.34,
+      "mean_pred_usd": 77.29,
+      "rmse_usd": 10.0565,
+      "mae_usd": 5.8123,
+      "within_5usd_pct": 60.59
+    },
+    {
+      "dimension": "Geography / Corridor",
+      "segment": "Outer-Borough Local",
+      "test_trips": 15464,
+      "mean_actual_usd": 27.33,
+      "mean_pred_usd": 28.08,
+      "rmse_usd": 7.8736,
+      "mae_usd": 4.1548,
+      "within_5usd_pct": 77.48
+    },
+    {
+      "dimension": "CBD Congestion Policy",
+      "segment": "Post-Jan 5 CBD Fee Active",
+      "test_trips": 578915,
+      "mean_actual_usd": 26.61,
+      "mean_pred_usd": 26.53,
+      "rmse_usd": 4.2751,
+      "mae_usd": 2.0804,
+      "within_5usd_pct": 92.29
+    },
+    {
+      "dimension": "CBD Congestion Policy",
+      "segment": "Pre-Jan 5 Baseline (Jan 1-4)",
+      "test_trips": 68153,
+      "mean_actual_usd": 28.22,
+      "mean_pred_usd": 28.93,
+      "rmse_usd": 5.4164,
+      "mae_usd": 2.5587,
+      "within_5usd_pct": 88.61
+    },
+    {
+      "dimension": "Payment Category",
+      "segment": "1_Credit_Card",
+      "test_trips": 484425,
+      "mean_actual_usd": 27.87,
+      "mean_pred_usd": 27.77,
+      "rmse_usd": 4.2288,
+      "mae_usd": 1.9959,
+      "within_5usd_pct": 93.05
+    },
+    {
+      "dimension": "Payment Category",
+      "segment": "0_Flex_Fare",
+      "test_trips": 80855,
+      "mean_actual_usd": 23.06,
+      "mean_pred_usd": 23.1,
+      "rmse_usd": 5.0698,
+      "mae_usd": 3.336,
+      "within_5usd_pct": 82.64
+    },
+    {
+      "dimension": "Payment Category",
+      "segment": "2_Cash",
+      "test_trips": 72843,
+      "mean_actual_usd": 23.69,
+      "mean_pred_usd": 24.18,
+      "rmse_usd": 4.3791,
+      "mae_usd": 1.6258,
+      "within_5usd_pct": 94.76
+    },
+    {
+      "dimension": "Payment Category",
+      "segment": "4_Dispute",
+      "test_trips": 6685,
+      "mean_actual_usd": 27.72,
+      "mean_pred_usd": 28.83,
+      "rmse_usd": 7.4767,
+      "mae_usd": 2.6389,
+      "within_5usd_pct": 90.26
+    },
+    {
+      "dimension": "Payment Category",
+      "segment": "3_No_Charge",
+      "test_trips": 2260,
+      "mean_actual_usd": 24.15,
+      "mean_pred_usd": 25.97,
+      "rmse_usd": 5.4852,
+      "mae_usd": 2.6907,
+      "within_5usd_pct": 89.65
+    }
+  ],
+  "scaling_curve": [
+    {
+      "slice_label": "10k",
+      "train_rows": 10000,
+      "algorithm": "Linear Regression (ElasticNet)",
+      "train_seconds": 0.257,
+      "rows_per_sec": 38920.6,
+      "test_rmse": 5.3333,
+      "test_mae": 2.6775,
+      "test_r2": 0.9308
+    },
+    {
+      "slice_label": "10k",
+      "train_rows": 10000,
+      "algorithm": "GBT Regressor (20 trees, depth 6)",
+      "train_seconds": 4.857,
+      "rows_per_sec": 2058.8,
+      "test_rmse": 5.7046,
+      "test_mae": 2.6127,
+      "test_r2": 0.9208
+    },
+    {
+      "slice_label": "100k",
+      "train_rows": 100000,
+      "algorithm": "Linear Regression (ElasticNet)",
+      "train_seconds": 0.218,
+      "rows_per_sec": 458094.2,
+      "test_rmse": 5.2517,
+      "test_mae": 2.6244,
+      "test_r2": 0.9329
+    },
+    {
+      "slice_label": "100k",
+      "train_rows": 100000,
+      "algorithm": "GBT Regressor (20 trees, depth 6)",
+      "train_seconds": 7.575,
+      "rows_per_sec": 13200.7,
+      "test_rmse": 4.79,
+      "test_mae": 2.3418,
+      "test_r2": 0.9442
+    },
+    {
+      "slice_label": "500k",
+      "train_rows": 500000,
+      "algorithm": "Linear Regression (ElasticNet)",
+      "train_seconds": 0.577,
+      "rows_per_sec": 866960.9,
+      "test_rmse": 5.2328,
+      "test_mae": 2.6113,
+      "test_r2": 0.9334
+    },
+    {
+      "slice_label": "500k",
+      "train_rows": 500000,
+      "algorithm": "GBT Regressor (20 trees, depth 6)",
+      "train_seconds": 21.734,
+      "rows_per_sec": 23005.5,
+      "test_rmse": 4.6595,
+      "test_mae": 2.2872,
+      "test_r2": 0.9472
+    },
+    {
+      "slice_label": "1M",
+      "train_rows": 1000000,
+      "algorithm": "Linear Regression (ElasticNet)",
+      "train_seconds": 1.103,
+      "rows_per_sec": 906231.9,
+      "test_rmse": 5.2281,
+      "test_mae": 2.6065,
+      "test_r2": 0.9335
+    },
+    {
+      "slice_label": "1M",
+      "train_rows": 1000000,
+      "algorithm": "GBT Regressor (20 trees, depth 6)",
+      "train_seconds": 35.705,
+      "rows_per_sec": 28007.3,
+      "test_rmse": 4.5787,
+      "test_mae": 2.2443,
+      "test_r2": 0.949
+    },
+    {
+      "slice_label": "full_train",
+      "train_rows": 2585567,
+      "algorithm": "Linear Regression (ElasticNet)",
+      "train_seconds": 1.164,
+      "rows_per_sec": 2220526.4,
+      "test_rmse": 5.2234,
+      "test_mae": 2.612,
+      "test_r2": 0.9336
+    },
+    {
+      "slice_label": "full_train",
+      "train_rows": 2585567,
+      "algorithm": "GBT Regressor (20 trees, depth 6)",
+      "train_seconds": 43.389,
+      "rows_per_sec": 59590.1,
+      "test_rmse": 4.5433,
+      "test_mae": 2.2279,
+      "test_r2": 0.9498
+    }
+  ],
+  "elapsed_seconds": 356.945
+}

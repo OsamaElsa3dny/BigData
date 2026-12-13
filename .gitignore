@@ -14,3 +14,6 @@ outputs/phase3/*/hadoop_mr_*
 # OS / editor artifacts
 .DS_Store
 *.swp
+
+.tools/
+data/processed/

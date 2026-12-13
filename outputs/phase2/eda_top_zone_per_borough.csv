@@ -1,0 +1,19 @@
+PU_Borough,PU_Zone,trips,rnk
+Bronx,Mott Haven/Port Morris,1113,1
+Bronx,East Concourse/Concourse Village,694,2
+Bronx,West Concourse,604,3
+Brooklyn,Williamsburg (North Side),2627,1
+Brooklyn,Crown Heights North,2590,2
+Brooklyn,East New York,2377,3
+EWR,Newark Airport,24,1
+Manhattan,Midtown Center,160967,1
+Manhattan,Upper East Side South,157636,2
+Manhattan,Upper East Side North,149416,3
+N/A,Outside of NYC,376,1
+Queens,JFK Airport,133341,1
+Queens,LaGuardia Airport,86144,2
+Queens,East Elmhurst,9199,3
+Staten Island,Arrochar/Fort Wadsworth,77,1
+Staten Island,Stapleton,27,2
+Staten Island,South Beach/Dongan Hills,23,3
+Unknown,N/A,7601,1

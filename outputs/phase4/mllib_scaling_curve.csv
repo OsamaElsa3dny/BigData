@@ -1,0 +1,11 @@
+slice_label,train_rows,algorithm,train_seconds,rows_per_sec,test_rmse,test_mae,test_r2
+10k,10000,Linear Regression (ElasticNet),0.257,38920.6,5.3333,2.6775,0.9308
+10k,10000,"GBT Regressor (20 trees, depth 6)",4.857,2058.8,5.7046,2.6127,0.9208
+100k,100000,Linear Regression (ElasticNet),0.218,458094.2,5.2517,2.6244,0.9329
+100k,100000,"GBT Regressor (20 trees, depth 6)",7.575,13200.7,4.79,2.3418,0.9442
+500k,500000,Linear Regression (ElasticNet),0.577,866960.9,5.2328,2.6113,0.9334
+500k,500000,"GBT Regressor (20 trees, depth 6)",21.734,23005.5,4.6595,2.2872,0.9472
+1M,1000000,Linear Regression (ElasticNet),1.103,906231.9,5.2281,2.6065,0.9335
+1M,1000000,"GBT Regressor (20 trees, depth 6)",35.705,28007.3,4.5787,2.2443,0.949
+full_train,2585567,Linear Regression (ElasticNet),1.164,2220526.4,5.2234,2.612,0.9336
+full_train,2585567,"GBT Regressor (20 trees, depth 6)",43.389,59590.1,4.5433,2.2279,0.9498

@@ -124,3 +124,20 @@ Verified automatically via `scripts/phase3/verify_integration.py`:
 - **`spark.stop()` Audit:** Confirmed present in every PySpark script (`scripts/04_pyspark_cleaning_eda.py`, `scripts/phase3/task_pyspark_rdd.py`, `scripts/phase3/task_pyspark_df.py`).
 - **Single-Machine Fair Benchmarking:** All 4 engines executed on the same host across all 5 slices (`logs/phase3/02_unified_benchmarks.log`).
 - **Saved Outputs, Logs & Charts:** All CSV/JSON outputs (`outputs/phase3/`), terminal logs (`logs/phase3/`), and 5 PNG charts (`screenshots/phase3/`) generated and verified.
+
+---
+
+## 3.7 Execution on HDFS (full dataset)
+
+The benchmark runs above used Hadoop's local mode on local CSV slices, so that all four engines read from the same disk. To meet the "execute the job using HDFS" requirement, the same `mapper.py` / `combiner.py` / `reducer.py` were also run with HDFS input and output (`scripts/phase3/run_hadoop_streaming_hdfs.py`, log `logs/phase3/03_hadoop_streaming_hdfs.log`, results `outputs/phase3/hdfs_run/`):
+
+- **Setup:** Hadoop 3.3.6 pseudo-distributed HDFS (`hdfs://localhost:9000`, 128 MB blocks, replication 1, JDK 8, Windows 11), MapReduce LocalJobRunner.
+- **Input:** `/bigdata_project/raw/csv/yellow_tripdata_2025-01.csv` (388,095,947 B; SHA-256 identical to the Phase 1 export; 3 blocks; fsck HEALTHY). **Output:** `/bigdata_project/outputs/phase3_mr_full/`.
+
+| Job (input in HDFS) | Wall-clock | Map output records | Reduce input records | Reduce shuffle bytes | Zones / trips | Max diff vs Pandas |
+|---|---:|---:|---:|---:|---|---:|
+| 10k sample, combiner | 3.4 s | 9,393 | — | — | 170 / 9,393 | $0.000000 |
+| Full 3.48M, **with combiner** | 20.6 s | 3,253,672 | **747** | **50,509 B** | 259 / 3,253,672 | $0.000000 |
+| Full 3.48M, no combiner | 21.6 s | 3,253,672 | 3,253,672 | 90,609,102 B | 259 / 3,253,672 | $0.000000 |
+
+The combiner removes **99.94 %** of shuffle bytes on the full file. The PySpark DataFrame implementation reading the same HDFS file (`logs/phase3/04_pyspark_df_on_hdfs.log`) returned identical totals: 259 zones, 3,253,672 trips, $87,234,133.41. HDFS timings come from a different machine than the benchmark table and should not be compared with it.

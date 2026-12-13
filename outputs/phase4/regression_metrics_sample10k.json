@@ -1,0 +1,247 @@
+{
+  "generated_utc": "2026-12-13 20:53:08 UTC",
+  "task": "Q6 \u2014 Trip Total Fare Regression (total_amount, USD)",
+  "mode": "sample",
+  "spark_version": "4.3.0",
+  "input_parquet": "C:\\Users\\nadaa\\OneDrive\\Desktop\\BigData\\data\\processed\\yellow_tripdata_2025-01_mllib_sample10k.parquet",
+  "total_rows": 9340,
+  "train_rows": 7541,
+  "test_rows": 1799,
+  "train_mean_target_usd": 26.9767,
+  "imputed_passenger_count_median": 1.0,
+  "feature_vector_dimension": 59,
+  "leakage_audit": {
+    "task": "Q6_Trip_Total_Fare_Regression",
+    "leakage_check_passed": true,
+    "num_input_feature_columns": 22,
+    "verified_excluded_columns": [
+      "Airport_fee",
+      "Airport_fee_clean",
+      "cbd_congestion_fee",
+      "cbd_congestion_fee_clean",
+      "congestion_surcharge",
+      "congestion_surcharge_clean",
+      "extra",
+      "fare_amount",
+      "improvement_surcharge",
+      "is_generous_tip",
+      "mta_tax",
+      "tip_amount",
+      "tip_pct",
+      "tolls_amount",
+      "total_amount"
+    ],
+    "overlapping_leaky_columns": []
+  },
+  "lr_tuning_grid": [
+    {
+      "regParam": 0.001,
+      "elasticNetParam": 0.0,
+      "validation_rmse": 5.0061
+    },
+    {
+      "regParam": 0.001,
+      "elasticNetParam": 0.5,
+      "validation_rmse": 4.9741
+    },
+    {
+      "regParam": 0.001,
+      "elasticNetParam": 1.0,
+      "validation_rmse": 4.9909
+    },
+    {
+      "regParam": 0.01,
+      "elasticNetParam": 0.0,
+      "validation_rmse": 5.0009
+    },
+    {
+      "regParam": 0.01,
+      "elasticNetParam": 0.5,
+      "validation_rmse": 4.9785
+    },
+    {
+      "regParam": 0.01,
+      "elasticNetParam": 1.0,
+      "validation_rmse": 4.972
+    },
+    {
+      "regParam": 0.1,
+      "elasticNetParam": 0.0,
+      "validation_rmse": 4.9681
+    },
+    {
+      "regParam": 0.1,
+      "elasticNetParam": 0.5,
+      "validation_rmse": 4.9923
+    },
+    {
+      "regParam": 0.1,
+      "elasticNetParam": 1.0,
+      "validation_rmse": 5.0671
+    }
+  ],
+  "lr_intercept": -4.3122,
+  "winning_model_id": "linear_regression_elasticnet",
+  "models": [
+    {
+      "model_id": "baseline_mean",
+      "model_name": "Baseline (Train Mean Predictor)",
+      "hyperparameters": "constant=$26.98",
+      "train_rmse": 20.9242,
+      "test_rmse": 19.8771,
+      "test_mae": 12.6776,
+      "test_r2": -0.0002,
+      "within_2usd_pct": 8.78,
+      "within_5usd_pct": 23.57,
+      "train_seconds": 0.01,
+      "inference_seconds": 0.01,
+      "inference_rows_per_sec": 179900.0
+    },
+    {
+      "model_id": "linear_regression_elasticnet",
+      "model_name": "Linear Regression (ElasticNet Tuned)",
+      "hyperparameters": "regParam=0.1, elasticNetParam=0.0, maxIter=100",
+      "train_rmse": 4.6815,
+      "test_rmse": 5.4418,
+      "test_mae": 2.645,
+      "test_r2": 0.925,
+      "within_2usd_pct": 61.2,
+      "within_5usd_pct": 88.83,
+      "train_seconds": 3.393,
+      "inference_seconds": 0.116,
+      "inference_rows_per_sec": 15519.1
+    },
+    {
+      "model_id": "random_forest_regressor",
+      "model_name": "Random Forest Regressor",
+      "hyperparameters": "numTrees=20, maxDepth=8, subsamplingRate=0.75",
+      "train_rmse": 5.1693,
+      "test_rmse": 5.7609,
+      "test_mae": 2.7257,
+      "test_r2": 0.916,
+      "within_2usd_pct": 60.03,
+      "within_5usd_pct": 88.22,
+      "train_seconds": 1.411,
+      "inference_seconds": 0.139,
+      "inference_rows_per_sec": 12915.6
+    },
+    {
+      "model_id": "gbt_regressor",
+      "model_name": "Gradient-Boosted Tree Regressor (GBT)",
+      "hyperparameters": "maxIter=20, maxDepth=5, stepSize=0.1",
+      "train_rmse": 4.749,
+      "test_rmse": 5.6685,
+      "test_mae": 2.8698,
+      "test_r2": 0.9187,
+      "within_2usd_pct": 57.2,
+      "within_5usd_pct": 86.99,
+      "train_seconds": 4.301,
+      "inference_seconds": 0.113,
+      "inference_rows_per_sec": 15932.0
+    }
+  ],
+  "subgroup_analysis": [
+    {
+      "dimension": "Geography / Corridor",
+      "segment": "Manhattan Core (Non-Airport)",
+      "test_trips": 1602,
+      "mean_actual_usd": 21.92,
+      "mean_pred_usd": 22.09,
+      "rmse_usd": 4.0394,
+      "mae_usd": 2.06,
+      "within_5usd_pct": 93.45
+    },
+    {
+      "dimension": "Geography / Corridor",
+      "segment": "Airport Corridor (JFK/LGA/EWR)",
+      "test_trips": 155,
+      "mean_actual_usd": 76.73,
+      "mean_pred_usd": 76.91,
+      "rmse_usd": 12.2691,
+      "mae_usd": 7.9524,
+      "within_5usd_pct": 46.45
+    },
+    {
+      "dimension": "Geography / Corridor",
+      "segment": "Outer-Borough Local",
+      "test_trips": 42,
+      "mean_actual_usd": 24.98,
+      "mean_pred_usd": 25.72,
+      "rmse_usd": 9.5146,
+      "mae_usd": 5.3702,
+      "within_5usd_pct": 69.05
+    },
+    {
+      "dimension": "CBD Congestion Policy",
+      "segment": "Post-Jan 5 CBD Fee Active",
+      "test_trips": 1629,
+      "mean_actual_usd": 26.67,
+      "mean_pred_usd": 26.83,
+      "rmse_usd": 5.3843,
+      "mae_usd": 2.6254,
+      "within_5usd_pct": 88.95
+    },
+    {
+      "dimension": "CBD Congestion Policy",
+      "segment": "Pre-Jan 5 Baseline (Jan 1-4)",
+      "test_trips": 170,
+      "mean_actual_usd": 27.12,
+      "mean_pred_usd": 27.51,
+      "rmse_usd": 5.9647,
+      "mae_usd": 2.8325,
+      "within_5usd_pct": 87.65
+    },
+    {
+      "dimension": "Payment Category",
+      "segment": "1_Credit_Card",
+      "test_trips": 1345,
+      "mean_actual_usd": 28.11,
+      "mean_pred_usd": 28.37,
+      "rmse_usd": 5.5576,
+      "mae_usd": 2.5737,
+      "within_5usd_pct": 90.48
+    },
+    {
+      "dimension": "Payment Category",
+      "segment": "2_Cash",
+      "test_trips": 210,
+      "mean_actual_usd": 22.3,
+      "mean_pred_usd": 22.12,
+      "rmse_usd": 3.0844,
+      "mae_usd": 1.7949,
+      "within_5usd_pct": 94.29
+    },
+    {
+      "dimension": "Payment Category",
+      "segment": "0_Flex_Fare",
+      "test_trips": 209,
+      "mean_actual_usd": 22.1,
+      "mean_pred_usd": 22.31,
+      "rmse_usd": 5.1967,
+      "mae_usd": 3.7092,
+      "within_5usd_pct": 74.64
+    },
+    {
+      "dimension": "Payment Category",
+      "segment": "4_Dispute",
+      "test_trips": 22,
+      "mean_actual_usd": 31.54,
+      "mean_pred_usd": 29.82,
+      "rmse_usd": 13.4248,
+      "mae_usd": 5.565,
+      "within_5usd_pct": 68.18
+    },
+    {
+      "dimension": "Payment Category",
+      "segment": "3_No_Charge",
+      "test_trips": 13,
+      "mean_actual_usd": 19.63,
+      "mean_pred_usd": 20.43,
+      "rmse_usd": 3.0818,
+      "mae_usd": 1.698,
+      "within_5usd_pct": 92.31
+    }
+  ],
+  "scaling_curve": [],
+  "elapsed_seconds": 36.722
+}
