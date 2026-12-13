@@ -1,0 +1,315 @@
+==============================================================================
+PHASE 3 (TEAM 3 / ROLE A) — HADOOP STREAMING MAPREDUCE EXECUTION LOG
+Timestamp     : 2026-12-13 18:22:10 UTC
+Mode          : local
+Hadoop Home   : /Users/kero_khalil/.gemini/antigravity/scratch/tools/hadoop
+Streaming JAR : /Users/kero_khalil/.gemini/antigravity/scratch/tools/hadoop/share/hadoop/tools/lib/hadoop-streaming-3.4.2.jar
+Python Bin    : /Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/.venv/bin/python
+Input         : /Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/data/benchmarks/yellow_tripdata_2025-01_500k.csv
+Output Dir    : /Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/outputs/phase3/500k/hadoop_mr_raw
+Combiner      : true
+==============================================================================
+
+[1] ENVIRONMENT CHECK
+Hadoop 3.4.2
+Source code repository https://github.com/apache/hadoop.git -r e1c0dee881820a4d834ec4a4d2c70d0d953bb933
+Compiled by ahmar on 2025-08-07T15:32Z
+Compiled on platform linux-aarch_64
+
+[2] CLEANING PREVIOUS LOCAL OUTPUT DIRECTORY (IF ANY)
+
+[3] RUNNING HADOOP STREAMING JOB
+$ hadoop jar /Users/kero_khalil/.gemini/antigravity/scratch/tools/hadoop/share/hadoop/tools/lib/hadoop-streaming-3.4.2.jar -D mapreduce.framework.name=local -D fs.defaultFS=file:/// -D mapreduce.job.name=Phase3_NYC_Taxi_Zone_Revenue -D mapreduce.job.reduces=1 -mapper /Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/.venv/bin/python /Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/scripts/phase3/mapper.py -combiner /Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/.venv/bin/python /Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/scripts/phase3/combiner.py -reducer /Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/.venv/bin/python /Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/scripts/phase3/reducer.py -input /Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/data/benchmarks/yellow_tripdata_2025-01_500k.csv -output /Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/outputs/phase3/500k/hadoop_mr_raw
+2026-12-13 20:22:11,252 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-13 20:22:11,352 WARN impl.MetricsSystemImpl: JobTracker metrics system already initialized!
+2026-12-13 20:22:11,421 INFO mapred.FileInputFormat: Total input files to process : 1
+2026-12-13 20:22:11,457 INFO mapreduce.JobSubmitter: number of splits:2
+2026-12-13 20:22:11,510 INFO mapreduce.JobSubmitter: Submitting tokens for job: job_local1446899540_0001
+2026-12-13 20:22:11,510 INFO mapreduce.JobSubmitter: Executing with tokens: []
+2026-12-13 20:22:11,557 INFO mapreduce.Job: The url to track the job: http://localhost:8080/
+2026-12-13 20:22:11,558 INFO mapreduce.Job: Running job: job_local1446899540_0001
+2026-12-13 20:22:11,558 INFO mapred.LocalJobRunner: OutputCommitter set in config null
+2026-12-13 20:22:11,558 INFO mapred.LocalJobRunner: OutputCommitter is org.apache.hadoop.mapred.FileOutputCommitter
+2026-12-13 20:22:11,559 INFO output.FileOutputCommitter: File Output Committer Algorithm version is 2
+2026-12-13 20:22:11,559 INFO output.FileOutputCommitter: FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-13 20:22:11,579 INFO mapred.LocalJobRunner: Waiting for map tasks
+2026-12-13 20:22:11,580 INFO mapred.LocalJobRunner: Starting task: attempt_local1446899540_0001_m_000000_0
+2026-12-13 20:22:11,585 INFO output.FileOutputCommitter: File Output Committer Algorithm version is 2
+2026-12-13 20:22:11,585 INFO output.FileOutputCommitter: FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-13 20:22:11,587 INFO util.ProcfsBasedProcessTree: ProcfsBasedProcessTree currently is supported only on Linux.
+2026-12-13 20:22:11,587 INFO mapred.Task:  Using ResourceCalculatorProcessTree : null
+2026-12-13 20:22:11,589 INFO mapred.MapTask: Processing split: file:/Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/data/benchmarks/yellow_tripdata_2025-01_500k.csv:0+33554432
+2026-12-13 20:22:11,591 INFO mapred.MapTask: numReduceTasks: 1
+2026-12-13 20:22:11,599 INFO mapred.MapTask: (EQUATOR) 0 kvi 26214396(104857584)
+2026-12-13 20:22:11,599 INFO mapred.MapTask: mapreduce.task.io.sort.mb: 100
+2026-12-13 20:22:11,599 INFO mapred.MapTask: soft limit at 83886080
+2026-12-13 20:22:11,599 INFO mapred.MapTask: bufstart = 0; bufvoid = 104857600
+2026-12-13 20:22:11,599 INFO mapred.MapTask: kvstart = 26214396; length = 6553600
+2026-12-13 20:22:11,600 INFO mapred.MapTask: Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+2026-12-13 20:22:11,600 INFO streaming.PipeMapRed: PipeMapRed exec [/Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/.venv/bin/python, /Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/scripts/phase3/mapper.py]
+2026-12-13 20:22:11,601 INFO Configuration.deprecation: mapred.work.output.dir is deprecated. Instead, use mapreduce.task.output.dir
+2026-12-13 20:22:11,602 INFO Configuration.deprecation: mapred.local.dir is deprecated. Instead, use mapreduce.cluster.local.dir
+2026-12-13 20:22:11,602 INFO Configuration.deprecation: map.input.file is deprecated. Instead, use mapreduce.map.input.file
+2026-12-13 20:22:11,602 INFO Configuration.deprecation: map.input.length is deprecated. Instead, use mapreduce.map.input.length
+2026-12-13 20:22:11,602 INFO Configuration.deprecation: mapred.job.id is deprecated. Instead, use mapreduce.job.id
+2026-12-13 20:22:11,602 INFO Configuration.deprecation: mapred.task.partition is deprecated. Instead, use mapreduce.task.partition
+2026-12-13 20:22:11,602 INFO Configuration.deprecation: map.input.start is deprecated. Instead, use mapreduce.map.input.start
+2026-12-13 20:22:11,602 INFO Configuration.deprecation: mapred.task.is.map is deprecated. Instead, use mapreduce.task.ismap
+2026-12-13 20:22:11,602 INFO Configuration.deprecation: mapred.task.id is deprecated. Instead, use mapreduce.task.attempt.id
+2026-12-13 20:22:11,602 INFO Configuration.deprecation: mapred.tip.id is deprecated. Instead, use mapreduce.task.id
+2026-12-13 20:22:11,603 INFO Configuration.deprecation: mapred.skip.on is deprecated. Instead, use mapreduce.job.skiprecords
+2026-12-13 20:22:11,603 INFO Configuration.deprecation: user.name is deprecated. Instead, use mapreduce.job.user.name
+2026-12-13 20:22:11,608 INFO streaming.PipeMapRed: R/W/S=1/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:11,608 INFO streaming.PipeMapRed: R/W/S=10/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:11,608 INFO streaming.PipeMapRed: R/W/S=100/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:11,610 INFO streaming.PipeMapRed: R/W/S=1000/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:11,616 INFO streaming.PipeMapRed: Records R/W=1950/1
+2026-12-13 20:22:11,628 INFO streaming.PipeMapRed: R/W/S=10000/8056/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:11,708 INFO streaming.PipeMapRed: R/W/S=100000/94256/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:11,791 INFO streaming.PipeMapRed: R/W/S=200000/189552/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:11,874 INFO streaming.PipeMapRed: R/W/S=300000/286446/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:11,879 INFO streaming.PipeMapRed: MRErrorThread done
+2026-12-13 20:22:11,879 INFO streaming.PipeMapRed: mapRedFinished
+2026-12-13 20:22:11,879 INFO mapred.LocalJobRunner: 
+2026-12-13 20:22:11,879 INFO mapred.MapTask: Starting flush of map output
+2026-12-13 20:22:11,879 INFO mapred.MapTask: Spilling map output
+2026-12-13 20:22:11,879 INFO mapred.MapTask: bufstart = 0; bufend = 7422030; bufvoid = 104857600
+2026-12-13 20:22:11,879 INFO mapred.MapTask: kvstart = 26214396(104857584); kvend = 25049808(100199232); length = 1164589/6553600
+2026-12-13 20:22:11,918 INFO streaming.PipeMapRed: PipeMapRed exec [/Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/.venv/bin/python, /Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/scripts/phase3/combiner.py]
+2026-12-13 20:22:11,918 INFO Configuration.deprecation: mapred.skip.map.auto.incr.proc.count is deprecated. Instead, use mapreduce.map.skip.proc-count.auto-incr
+2026-12-13 20:22:11,923 INFO streaming.PipeMapRed: R/W/S=1/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:11,923 INFO streaming.PipeMapRed: R/W/S=10/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:11,923 INFO streaming.PipeMapRed: R/W/S=100/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:11,925 INFO streaming.PipeMapRed: R/W/S=1000/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:11,932 INFO streaming.PipeMapRed: R/W/S=10000/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:11,967 INFO streaming.PipeMapRed: R/W/S=100000/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:11,998 INFO streaming.PipeMapRed: R/W/S=200000/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:12,027 INFO streaming.PipeMapRed: Records R/W=291148/1
+2026-12-13 20:22:12,028 INFO streaming.PipeMapRed: MRErrorThread done
+2026-12-13 20:22:12,028 INFO streaming.PipeMapRed: mapRedFinished
+2026-12-13 20:22:12,028 INFO mapred.MapTask: Finished spill 0
+2026-12-13 20:22:12,034 INFO mapred.Task: Task:attempt_local1446899540_0001_m_000000_0 is done. And is in the process of committing
+2026-12-13 20:22:12,034 INFO mapred.LocalJobRunner: Records R/W=291148/1
+2026-12-13 20:22:12,034 INFO mapred.Task: Task 'attempt_local1446899540_0001_m_000000_0' done.
+2026-12-13 20:22:12,036 INFO mapred.Task: Final Counters for attempt_local1446899540_0001_m_000000_0: Counters: 18
+	File System Counters
+		FILE: Number of bytes read=33700731
+		FILE: Number of bytes written=889733
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+	Map-Reduce Framework
+		Map input records=303295
+		Map output records=291148
+		Map output bytes=7422030
+		Map output materialized bytes=13993
+		Input split bytes=165
+		Combine input records=291148
+		Combine output records=237
+		Spilled Records=237
+		Failed Shuffles=0
+		Merged Map outputs=0
+		GC time elapsed (ms)=1
+		Total committed heap usage (bytes)=272629760
+	File Input Format Counters 
+		Bytes Read=33558528
+2026-12-13 20:22:12,036 INFO mapred.LocalJobRunner: Finishing task: attempt_local1446899540_0001_m_000000_0
+2026-12-13 20:22:12,036 INFO mapred.LocalJobRunner: Starting task: attempt_local1446899540_0001_m_000001_0
+2026-12-13 20:22:12,036 INFO output.FileOutputCommitter: File Output Committer Algorithm version is 2
+2026-12-13 20:22:12,036 INFO output.FileOutputCommitter: FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-13 20:22:12,036 INFO util.ProcfsBasedProcessTree: ProcfsBasedProcessTree currently is supported only on Linux.
+2026-12-13 20:22:12,036 INFO mapred.Task:  Using ResourceCalculatorProcessTree : null
+2026-12-13 20:22:12,037 INFO mapred.MapTask: Processing split: file:/Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/data/benchmarks/yellow_tripdata_2025-01_500k.csv:33554432+22192049
+2026-12-13 20:22:12,038 INFO mapred.MapTask: numReduceTasks: 1
+2026-12-13 20:22:12,041 INFO mapred.MapTask: (EQUATOR) 0 kvi 26214396(104857584)
+2026-12-13 20:22:12,041 INFO mapred.MapTask: mapreduce.task.io.sort.mb: 100
+2026-12-13 20:22:12,041 INFO mapred.MapTask: soft limit at 83886080
+2026-12-13 20:22:12,041 INFO mapred.MapTask: bufstart = 0; bufvoid = 104857600
+2026-12-13 20:22:12,041 INFO mapred.MapTask: kvstart = 26214396; length = 6553600
+2026-12-13 20:22:12,041 INFO mapred.MapTask: Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+2026-12-13 20:22:12,041 INFO streaming.PipeMapRed: PipeMapRed exec [/Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/.venv/bin/python, /Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/scripts/phase3/mapper.py]
+2026-12-13 20:22:12,046 INFO streaming.PipeMapRed: R/W/S=1/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:12,046 INFO streaming.PipeMapRed: R/W/S=10/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:12,046 INFO streaming.PipeMapRed: R/W/S=100/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:12,047 INFO streaming.PipeMapRed: R/W/S=1000/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:12,053 INFO streaming.PipeMapRed: Records R/W=1980/1
+2026-12-13 20:22:12,060 INFO streaming.PipeMapRed: R/W/S=10000/8034/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:12,137 INFO streaming.PipeMapRed: R/W/S=100000/94686/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:12,224 INFO streaming.PipeMapRed: MRErrorThread done
+2026-12-13 20:22:12,224 INFO streaming.PipeMapRed: mapRedFinished
+2026-12-13 20:22:12,224 INFO mapred.LocalJobRunner: 
+2026-12-13 20:22:12,224 INFO mapred.MapTask: Starting flush of map output
+2026-12-13 20:22:12,224 INFO mapred.MapTask: Spilling map output
+2026-12-13 20:22:12,224 INFO mapred.MapTask: bufstart = 0; bufend = 4888829; bufvoid = 104857600
+2026-12-13 20:22:12,224 INFO mapred.MapTask: kvstart = 26214396(104857584); kvend = 25455816(101823264); length = 758581/6553600
+2026-12-13 20:22:12,243 INFO streaming.PipeMapRed: PipeMapRed exec [/Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/.venv/bin/python, /Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/scripts/phase3/combiner.py]
+2026-12-13 20:22:12,248 INFO streaming.PipeMapRed: R/W/S=1/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:12,248 INFO streaming.PipeMapRed: R/W/S=10/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:12,248 INFO streaming.PipeMapRed: R/W/S=100/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:12,249 INFO streaming.PipeMapRed: R/W/S=1000/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:12,258 INFO streaming.PipeMapRed: R/W/S=10000/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:12,288 INFO streaming.PipeMapRed: R/W/S=100000/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:12,318 INFO streaming.PipeMapRed: Records R/W=189646/1
+2026-12-13 20:22:12,320 INFO streaming.PipeMapRed: MRErrorThread done
+2026-12-13 20:22:12,320 INFO streaming.PipeMapRed: mapRedFinished
+2026-12-13 20:22:12,320 INFO mapred.MapTask: Finished spill 0
+2026-12-13 20:22:12,323 INFO mapred.Task: Task:attempt_local1446899540_0001_m_000001_0 is done. And is in the process of committing
+2026-12-13 20:22:12,324 INFO mapred.LocalJobRunner: Records R/W=189646/1
+2026-12-13 20:22:12,324 INFO mapred.Task: Task 'attempt_local1446899540_0001_m_000001_0' done.
+2026-12-13 20:22:12,324 INFO mapred.Task: Final Counters for attempt_local1446899540_0001_m_000001_0: Counters: 18
+	File System Counters
+		FILE: Number of bytes read=55893129
+		FILE: Number of bytes written=902692
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+	Map-Reduce Framework
+		Map input records=196706
+		Map output records=189646
+		Map output bytes=4888829
+		Map output materialized bytes=12927
+		Input split bytes=165
+		Combine input records=189646
+		Combine output records=233
+		Spilled Records=233
+		Failed Shuffles=0
+		Merged Map outputs=0
+		GC time elapsed (ms)=1
+		Total committed heap usage (bytes)=272629760
+	File Input Format Counters 
+		Bytes Read=22192049
+2026-12-13 20:22:12,324 INFO mapred.LocalJobRunner: Finishing task: attempt_local1446899540_0001_m_000001_0
+2026-12-13 20:22:12,324 INFO mapred.LocalJobRunner: map task executor complete.
+2026-12-13 20:22:12,325 INFO mapred.LocalJobRunner: Waiting for reduce tasks
+2026-12-13 20:22:12,325 INFO mapred.LocalJobRunner: Starting task: attempt_local1446899540_0001_r_000000_0
+2026-12-13 20:22:12,326 INFO output.FileOutputCommitter: File Output Committer Algorithm version is 2
+2026-12-13 20:22:12,326 INFO output.FileOutputCommitter: FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-13 20:22:12,326 INFO util.ProcfsBasedProcessTree: ProcfsBasedProcessTree currently is supported only on Linux.
+2026-12-13 20:22:12,326 INFO mapred.Task:  Using ResourceCalculatorProcessTree : null
+2026-12-13 20:22:12,327 INFO mapred.ReduceTask: Using ShuffleConsumerPlugin: org.apache.hadoop.mapreduce.task.reduce.Shuffle@1e95a088
+2026-12-13 20:22:12,327 WARN impl.MetricsSystemImpl: JobTracker metrics system already initialized!
+2026-12-13 20:22:12,331 INFO reduce.MergeManagerImpl: MergerManager: memoryLimit=3006477056, maxSingleShuffleLimit=751619264, mergeThreshold=1984274944, ioSortFactor=10, memToMemMergeOutputsThreshold=10
+2026-12-13 20:22:12,331 INFO reduce.EventFetcher: attempt_local1446899540_0001_r_000000_0 Thread started: EventFetcher for fetching Map Completion Events
+2026-12-13 20:22:12,338 INFO reduce.LocalFetcher: localfetcher#1 about to shuffle output of map attempt_local1446899540_0001_m_000000_0 decomp: 13989 len: 13993 to MEMORY
+2026-12-13 20:22:12,339 INFO reduce.InMemoryMapOutput: Read 13989 bytes from map-output for attempt_local1446899540_0001_m_000000_0
+2026-12-13 20:22:12,339 INFO reduce.MergeManagerImpl: closeInMemoryFile -> map-output of size: 13989, inMemoryMapOutputs.size() -> 1, commitMemory -> 0, usedMemory ->13989
+2026-12-13 20:22:12,340 INFO reduce.LocalFetcher: localfetcher#1 about to shuffle output of map attempt_local1446899540_0001_m_000001_0 decomp: 12923 len: 12927 to MEMORY
+2026-12-13 20:22:12,340 INFO reduce.InMemoryMapOutput: Read 12923 bytes from map-output for attempt_local1446899540_0001_m_000001_0
+2026-12-13 20:22:12,340 INFO reduce.MergeManagerImpl: closeInMemoryFile -> map-output of size: 12923, inMemoryMapOutputs.size() -> 2, commitMemory -> 13989, usedMemory ->26912
+2026-12-13 20:22:12,340 INFO reduce.EventFetcher: EventFetcher is interrupted.. Returning
+2026-12-13 20:22:12,340 INFO mapred.LocalJobRunner: 2 / 2 copied.
+2026-12-13 20:22:12,340 INFO reduce.MergeManagerImpl: finalMerge called with 2 in-memory map-outputs and 0 on-disk map-outputs
+2026-12-13 20:22:12,345 INFO mapred.Merger: Merging 2 sorted segments
+2026-12-13 20:22:12,345 INFO mapred.Merger: Down to the last merge-pass, with 2 segments left of total size: 26900 bytes
+2026-12-13 20:22:12,348 INFO reduce.MergeManagerImpl: Merged 2 segments, 26912 bytes to disk to satisfy reduce memory limit
+2026-12-13 20:22:12,348 INFO reduce.MergeManagerImpl: Merging 1 files, 26914 bytes from disk
+2026-12-13 20:22:12,348 INFO reduce.MergeManagerImpl: Merging 0 segments, 0 bytes from memory into reduce
+2026-12-13 20:22:12,348 INFO mapred.Merger: Merging 1 sorted segments
+2026-12-13 20:22:12,348 INFO mapred.Merger: Down to the last merge-pass, with 1 segments left of total size: 26904 bytes
+2026-12-13 20:22:12,349 INFO mapred.LocalJobRunner: 2 / 2 copied.
+2026-12-13 20:22:12,349 INFO streaming.PipeMapRed: PipeMapRed exec [/Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/.venv/bin/python, /Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/scripts/phase3/reducer.py]
+2026-12-13 20:22:12,350 INFO Configuration.deprecation: mapred.job.tracker is deprecated. Instead, use mapreduce.jobtracker.address
+2026-12-13 20:22:12,350 INFO Configuration.deprecation: mapred.map.tasks is deprecated. Instead, use mapreduce.job.maps
+2026-12-13 20:22:12,363 INFO streaming.PipeMapRed: R/W/S=1/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:12,363 INFO streaming.PipeMapRed: R/W/S=10/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:12,364 INFO streaming.PipeMapRed: R/W/S=100/0/0 in:NA [rec/s] out:NA [rec/s]
+2026-12-13 20:22:12,365 INFO streaming.PipeMapRed: Records R/W=470/1
+2026-12-13 20:22:12,366 INFO streaming.PipeMapRed: MRErrorThread done
+2026-12-13 20:22:12,367 INFO streaming.PipeMapRed: mapRedFinished
+2026-12-13 20:22:12,367 INFO mapred.Task: Task:attempt_local1446899540_0001_r_000000_0 is done. And is in the process of committing
+2026-12-13 20:22:12,367 INFO mapred.LocalJobRunner: 2 / 2 copied.
+2026-12-13 20:22:12,367 INFO mapred.Task: Task attempt_local1446899540_0001_r_000000_0 is allowed to commit now
+2026-12-13 20:22:12,368 INFO output.FileOutputCommitter: Saved output of task 'attempt_local1446899540_0001_r_000000_0' to file:/Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/outputs/phase3/500k/hadoop_mr_raw
+2026-12-13 20:22:12,368 INFO mapred.LocalJobRunner: Records R/W=470/1 > reduce
+2026-12-13 20:22:12,368 INFO mapred.Task: Task 'attempt_local1446899540_0001_r_000000_0' done.
+2026-12-13 20:22:12,368 INFO mapred.Task: Final Counters for attempt_local1446899540_0001_r_000000_0: Counters: 24
+	File System Counters
+		FILE: Number of bytes read=55947027
+		FILE: Number of bytes written=947896
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+	Map-Reduce Framework
+		Combine input records=0
+		Combine output records=0
+		Reduce input groups=241
+		Reduce shuffle bytes=26920
+		Reduce input records=470
+		Reduce output records=241
+		Spilled Records=470
+		Shuffled Maps =2
+		Failed Shuffles=0
+		Merged Map outputs=2
+		GC time elapsed (ms)=0
+		Total committed heap usage (bytes)=272629760
+	Shuffle Errors
+		BAD_ID=0
+		CONNECTION=0
+		IO_ERROR=0
+		WRONG_LENGTH=0
+		WRONG_MAP=0
+		WRONG_REDUCE=0
+	File Output Format Counters 
+		Bytes Written=18290
+2026-12-13 20:22:12,368 INFO mapred.LocalJobRunner: Finishing task: attempt_local1446899540_0001_r_000000_0
+2026-12-13 20:22:12,368 INFO mapred.LocalJobRunner: reduce task executor complete.
+2026-12-13 20:22:12,564 INFO mapreduce.Job: Job job_local1446899540_0001 running in uber mode : false
+2026-12-13 20:22:12,565 INFO mapreduce.Job:  map 100% reduce 100%
+2026-12-13 20:22:12,566 INFO mapreduce.Job: Job job_local1446899540_0001 completed successfully
+2026-12-13 20:22:12,569 INFO mapreduce.Job: Counters: 30
+	File System Counters
+		FILE: Number of bytes read=145540887
+		FILE: Number of bytes written=2740321
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+	Map-Reduce Framework
+		Map input records=500001
+		Map output records=480794
+		Map output bytes=12310859
+		Map output materialized bytes=26920
+		Input split bytes=330
+		Combine input records=480794
+		Combine output records=470
+		Reduce input groups=241
+		Reduce shuffle bytes=26920
+		Reduce input records=470
+		Reduce output records=241
+		Spilled Records=940
+		Shuffled Maps =2
+		Failed Shuffles=0
+		Merged Map outputs=2
+		GC time elapsed (ms)=2
+		Total committed heap usage (bytes)=817889280
+	Shuffle Errors
+		BAD_ID=0
+		CONNECTION=0
+		IO_ERROR=0
+		WRONG_LENGTH=0
+		WRONG_MAP=0
+		WRONG_REDUCE=0
+	File Input Format Counters 
+		Bytes Read=55750577
+	File Output Format Counters 
+		Bytes Written=18290
+2026-12-13 20:22:12,569 INFO streaming.StreamJob: Output directory: /Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/outputs/phase3/500k/hadoop_mr_raw
+
+[4] JOB COMPLETED IN 1.6042 SECONDS
+
+[5] EXPORTING STANDARDIZED CSV RESULT -> /Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/outputs/phase3/500k/hadoop_streaming_result.csv
+
+[6] OUTPUT PREVIEW (TOP 10 BY TOTAL REVENUE)
+Active pickup zones: 241 | Total valid trips: 480,794 | Total revenue: $13,767,968.58
+ PULocationID  trip_count  total_revenue  total_fare  total_tip  total_distance  avg_total  avg_fare  avg_tip  avg_distance
+          132       31464     2507444.74  1962237.80  290971.56       487833.02    79.6925   62.3645   9.2478       15.5045
+          138       16994     1095453.73   699988.24  141789.01       161843.32    64.4612   41.1903   8.3435        9.5236
+          230       20304      584356.32   398992.05   66801.06        66158.58    28.7804   19.6509   3.2900        3.2584
+          161       22351      545325.21   359256.47   66828.07        53583.47    24.3982   16.0734   2.9899        2.3974
+          186       19837      482496.14   322596.84   60206.58        46957.86    24.3230   16.2624   3.0351        2.3672
+          237       20816      401568.48   249539.00   52278.99        36162.34    19.2913   11.9878   2.5115        1.7372
+          236       20001      394807.69   248545.13   52545.56        37425.97    19.7394   12.4266   2.6271        1.8712
+          142       16890      361678.01   230311.49   48216.55        36202.43    21.4137   13.6360   2.8547        2.1434
+          163       13943      356461.50   236902.24   43865.10        37271.38    25.5656   16.9908   3.1460        2.6731
+          162       15327      354998.17   229981.85   44306.50        35339.29    23.1616   15.0050   2.8907        2.3057
+
+ELAPSED_SECONDS=1.6042

@@ -1,0 +1,103 @@
+================================================================================
+PHASE 3 (TEAM 3 / ROLES B & C) — UNIFIED MULTI-SIZE BENCHMARK & VERIFICATION
+Timestamp    : 2026-12-13 18:21:35 UTC
+Machine      : macOS-27.2.1-arm64-arm-64bit (arm64)
+CPU Cores    : 12
+Python       : 3.11.18 (/Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/.venv/bin/python)
+Hadoop Mode  : local
+================================================================================
+
+[1] PREPARING DETERMINISTIC MULTI-SIZE BENCHMARK SLICES
+  Slice 10k        | rows=   10,000 | size=   1.03 MB | yellow_tripdata_2025-01_sample_10k.csv
+  Creating slice 100k (100,000 rows) -> yellow_tripdata_2025-01_100k.csv
+  Slice 100k       | rows=  100,000 | size=  10.53 MB | yellow_tripdata_2025-01_100k.csv
+  Creating slice 500k (500,000 rows) -> yellow_tripdata_2025-01_500k.csv
+  Slice 500k       | rows=  500,000 | size=  53.16 MB | yellow_tripdata_2025-01_500k.csv
+  Creating slice 1M (1,000,000 rows) -> yellow_tripdata_2025-01_1M.csv
+  Slice 1M         | rows=1,000,000 | size= 107.38 MB | yellow_tripdata_2025-01_1M.csv
+  Slice full_3.48M | rows=3,475,226 | size= 370.12 MB | yellow_tripdata_2025-01.csv
+
+[2] RUNNING ALL 4 ENGINES ACROSS ALL INPUT SIZES ON ONE MACHINE
+
+--- Slice: 10k (10,000 rows, 1.03 MB) ---
+  [Pandas]             0.008s | peak_rss=101.2 MB | valid_trips=9,393
+  [PySpark DF]         3.658s (compute=1.648s) | valid_trips=9,393
+  [PySpark RDD]        4.332s (compute=2.582s) | valid_trips=9,393
+  [Hadoop Streaming]   1.660s | valid_trips=9,393
+    Verify pyspark_df        -> PASS (zones=170, exact_counts=True, max_rev_diff=$0.000000)
+    Verify pyspark_rdd       -> PASS (zones=170, exact_counts=True, max_rev_diff=$0.000000)
+    Verify hadoop_streaming  -> PASS (zones=170, exact_counts=True, max_rev_diff=$0.000000)
+
+--- Slice: 100k (100,000 rows, 10.53 MB) ---
+  [Pandas]             0.021s | peak_rss=119.5 MB | valid_trips=95,474
+  [PySpark DF]         3.944s (compute=1.389s) | valid_trips=95,474
+  [PySpark RDD]        2.420s (compute=0.775s) | valid_trips=95,474
+  [Hadoop Streaming]   1.618s | valid_trips=95,474
+    Verify pyspark_df        -> PASS (zones=223, exact_counts=True, max_rev_diff=$0.000000)
+    Verify pyspark_rdd       -> PASS (zones=223, exact_counts=True, max_rev_diff=$0.000000)
+    Verify hadoop_streaming  -> PASS (zones=223, exact_counts=True, max_rev_diff=$0.000000)
+
+--- Slice: 500k (500,000 rows, 53.16 MB) ---
+  [Pandas]             0.076s | peak_rss=203.6 MB | valid_trips=480,794
+  [Pandas chunked]     0.079s | peak_rss=171.0 MB
+  [PySpark DF]         6.936s (compute=2.252s) | valid_trips=480,794
+  [PySpark RDD]        2.686s (compute=0.925s) | valid_trips=480,794
+  [Hadoop Streaming]   1.604s | valid_trips=480,794
+    Verify pyspark_df        -> PASS (zones=241, exact_counts=True, max_rev_diff=$0.000000)
+    Verify pyspark_rdd       -> PASS (zones=241, exact_counts=True, max_rev_diff=$0.000000)
+    Verify hadoop_streaming  -> PASS (zones=241, exact_counts=True, max_rev_diff=$0.000000)
+
+--- Slice: 1M (1,000,000 rows, 107.38 MB) ---
+  [Pandas]             0.148s | peak_rss=299.8 MB | valid_trips=965,363
+  [Pandas chunked]     0.153s | peak_rss=187.6 MB
+  [PySpark DF]         4.839s (compute=1.621s) | valid_trips=965,363
+  [PySpark RDD]        2.736s (compute=0.984s) | valid_trips=965,363
+  [Hadoop Streaming]   2.632s | valid_trips=965,363
+    Verify pyspark_df        -> PASS (zones=247, exact_counts=True, max_rev_diff=$0.000000)
+    Verify pyspark_rdd       -> PASS (zones=247, exact_counts=True, max_rev_diff=$0.000000)
+    Verify hadoop_streaming  -> PASS (zones=247, exact_counts=True, max_rev_diff=$0.000000)
+
+--- Slice: full_3.48M (3,475,226 rows, 370.12 MB) ---
+  [Pandas]             0.479s | peak_rss=786.0 MB | valid_trips=3,253,672
+  [Pandas chunked]     0.475s | peak_rss=235.1 MB
+  [PySpark DF]         4.075s (compute=2.305s) | valid_trips=3,253,672
+  [PySpark RDD]        3.075s (compute=1.450s) | valid_trips=3,253,672
+  [Hadoop Streaming]   5.613s | valid_trips=3,253,672
+    Verify pyspark_df        -> PASS (zones=259, exact_counts=True, max_rev_diff=$0.000000)
+    Verify pyspark_rdd       -> PASS (zones=259, exact_counts=True, max_rev_diff=$0.000000)
+    Verify hadoop_streaming  -> PASS (zones=259, exact_counts=True, max_rev_diff=$0.000000)
+
+[3] HADOOP STREAMING COMBINER ABLATION (1M SLICE: WITH VS WITHOUT COMBINER)
+  With Combiner: 2.632s | Without Combiner: 2.626s | Speedup: 1.00x | Verified: PASS
+
+[4] GENERATING COMPARISON CHARTS -> screenshots/phase3/
+  Saved chart: screenshots/phase3/01_execution_time_scaling.png
+  Saved chart: screenshots/phase3/02_throughput_and_speedup.png
+  Saved chart: screenshots/phase3/03_pandas_memory_and_limits.png
+  Saved chart: screenshots/phase3/04_top15_pickup_zones_revenue.png
+  Saved chart: screenshots/phase3/05_combiner_ablation_and_correctness.png
+
+[5] BENCHMARK SUMMARY TABLE
+size_label  raw_rows  size_mb           engine  elapsed_seconds  compute_seconds  valid_trips  active_zones  peak_rss_mb  rows_per_sec
+       10k     10000     1.03           pandas           0.0083           0.0083         9393           170       101.16     1204819.3
+       10k     10000     1.03       pyspark_df           3.6577           1.6483         9393           170          NaN        2734.0
+       10k     10000     1.03      pyspark_rdd           4.3316           2.5822         9393           170          NaN        2308.6
+       10k     10000     1.03 hadoop_streaming           1.6602           1.6602         9393           170          NaN        6023.4
+      100k    100000    10.53           pandas           0.0206           0.0206        95474           223       119.53     4854368.9
+      100k    100000    10.53       pyspark_df           3.9436           1.3886        95474           223          NaN       25357.5
+      100k    100000    10.53      pyspark_rdd           2.4199           0.7751        95474           223          NaN       41324.0
+      100k    100000    10.53 hadoop_streaming           1.6180           1.6180        95474           223          NaN       61804.7
+      500k    500000    53.16           pandas           0.0757           0.0757       480794           241       203.62     6605019.8
+      500k    500000    53.16       pyspark_df           6.9355           2.2518       480794           241          NaN       72092.9
+      500k    500000    53.16      pyspark_rdd           2.6863           0.9252       480794           241          NaN      186129.6
+      500k    500000    53.16 hadoop_streaming           1.6042           1.6042       480794           241          NaN      311681.8
+        1M   1000000   107.38           pandas           0.1485           0.1485       965363           247       299.77     6734006.7
+        1M   1000000   107.38       pyspark_df           4.8392           1.6211       965363           247          NaN      206645.7
+        1M   1000000   107.38      pyspark_rdd           2.7358           0.9838       965363           247          NaN      365523.8
+        1M   1000000   107.38 hadoop_streaming           2.6318           2.6318       965363           247          NaN      379968.1
+full_3.48M   3475226   370.12           pandas           0.4789           0.4789      3253672           259       785.95     7256684.1
+full_3.48M   3475226   370.12       pyspark_df           4.0752           2.3051      3253672           259          NaN      852774.3
+full_3.48M   3475226   370.12      pyspark_rdd           3.0749           1.4496      3253672           259          NaN     1130191.6
+full_3.48M   3475226   370.12 hadoop_streaming           5.6133           5.6133      3253672           259          NaN      619105.7
+
+All Phase 3 benchmarks, verifications, and charts completed successfully.

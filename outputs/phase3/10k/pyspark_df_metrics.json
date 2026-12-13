@@ -1,0 +1,10 @@
+{
+  "engine": "pyspark_df",
+  "input": "/Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/data/sample/yellow_tripdata_2025-01_sample_10k.csv",
+  "output": "/Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/outputs/phase3/10k/pyspark_df_result.csv",
+  "valid_trips": 9393,
+  "active_zones": 170,
+  "total_revenue": 253125.15,
+  "compute_seconds": 1.6483,
+  "elapsed_seconds": 3.6577
+}

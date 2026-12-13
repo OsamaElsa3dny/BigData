@@ -79,3 +79,33 @@ pip install -r requirements.txt
 - [docs/phase1_report_section.md](docs/phase1_report_section.md) — Full Phase 1 report prose (Problem Definition, 6 Analytical Questions, Dataset Audit, Five Vs, HDFS Architecture)
 - [docs/phase1_team5_bullets.md](docs/phase1_team5_bullets.md) — Short bullet notes, verified stats cheat-sheet, and figure captions for Team 5
 - [docs/phase1a_handoff_notes.md](docs/phase1a_handoff_notes.md) — Technical handoff paths and anomaly rules for Teams 2–4
+
+---
+
+## Phase 3 (Team 3) — MapReduce, Multi-Engine Benchmarks & Integration
+
+All four processing engines execute the **exact same pickup-zone revenue and trip-count aggregation** (Answering **Q5**) across 5 deterministic input sizes (`10k`, `100k`, `500k`, `1M`, `3.48M` rows) with verified `$0.000000` cross-engine discrepancy (`3,253,672` valid trips across `259` active pickup zones, `$87,234,133.41` total revenue).
+
+### Phase 3 Files
+- `scripts/phase3/mapper.py`, `combiner.py`, `reducer.py` — Python Hadoop Streaming MapReduce pipeline (`99.80%` shuffle byte reduction via Combiner)
+- `scripts/phase3/run_hadoop_streaming.sh` — Runs Hadoop 3.4.2 Streaming on HDFS (`--hdfs`) or local mode (`--local`) and saves logs to `logs/phase3/`
+- `scripts/phase3/task_pandas.py` — Pandas implementation (in-memory + `--chunksize` memory-limit mode)
+- `scripts/phase3/task_pyspark_rdd.py` — PySpark RDD implementation (`mapPartitions` + `reduceByKey`, calls `spark.stop()`)
+- `scripts/phase3/task_pyspark_df.py` — PySpark DataFrame implementation (Catalyst/Tungsten, calls `spark.stop()`)
+- `scripts/phase3/run_benchmarks.py` — Unified single-machine benchmark, correctness verifier, and chart generator
+- `scripts/phase3/verify_integration.py` — Team 3C integration audit (`spark.stop()`, 10k checksum, outputs, logs, charts, `--zip` submission packager)
+- `docs/phase3_report_section.md` & `docs/phase3_team5_bullets.md` — Report-ready Phase 3 chapter & Team 5 bullet summary
+- `outputs/phase3/` — Standardized CSV/JSON results, `benchmark_results.csv`, `correctness_verification.json`, `pickup_zone_revenue_enriched.csv`
+- `screenshots/phase3/` — 5 comparison & scaling charts (`01..05_*.png`)
+
+### Reproduce Phase 3
+```bash
+# 1. Run Hadoop Streaming on HDFS (requires HDFS running via ./scripts/start_hdfs.sh)
+./scripts/phase3/run_hadoop_streaming.sh --hdfs --python .venv/bin/python
+
+# 2. Run unified 4-engine multi-size benchmarks + correctness verification + charts
+.venv/bin/python scripts/phase3/run_benchmarks.py --hadoop-mode local
+
+# 3. Verify all integration gates & build submission zip
+.venv/bin/python scripts/phase3/verify_integration.py --zip
+```

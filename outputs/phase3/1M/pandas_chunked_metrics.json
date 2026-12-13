@@ -1,0 +1,12 @@
+{
+  "engine": "pandas_chunked",
+  "input": "/Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/data/benchmarks/yellow_tripdata_2025-01_1M.csv",
+  "output": "/Users/kero_khalil/.gemini/antigravity/scratch/BigData-main/outputs/phase3/1M/pandas_chunked_result.csv",
+  "chunksize": 250000,
+  "raw_rows": 1000000,
+  "valid_trips": 965363,
+  "active_zones": 247,
+  "total_revenue": 26711179.29,
+  "elapsed_seconds": 0.1526,
+  "peak_rss_mb": 187.64
+}

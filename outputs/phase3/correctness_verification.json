@@ -1,0 +1,297 @@
+{
+  "10k": [
+    {
+      "engine": "pyspark_df",
+      "passed": true,
+      "active_zones_ref": 170,
+      "active_zones_cand": 170,
+      "zones_match": true,
+      "trip_counts_exact_match": true,
+      "total_valid_trips": 9393,
+      "max_abs_diff": {
+        "total_revenue": 0.0,
+        "total_fare": 0.0,
+        "total_tip": 0.0,
+        "total_distance": 0.0,
+        "avg_total": 0.0,
+        "avg_fare": 0.0001,
+        "avg_tip": 0.0,
+        "avg_distance": 0.0001
+      }
+    },
+    {
+      "engine": "pyspark_rdd",
+      "passed": true,
+      "active_zones_ref": 170,
+      "active_zones_cand": 170,
+      "zones_match": true,
+      "trip_counts_exact_match": true,
+      "total_valid_trips": 9393,
+      "max_abs_diff": {
+        "total_revenue": 0.0,
+        "total_fare": 0.0,
+        "total_tip": 0.0,
+        "total_distance": 0.0,
+        "avg_total": 0.0,
+        "avg_fare": 0.0,
+        "avg_tip": 0.0,
+        "avg_distance": 0.0001
+      }
+    },
+    {
+      "engine": "hadoop_streaming",
+      "passed": true,
+      "active_zones_ref": 170,
+      "active_zones_cand": 170,
+      "zones_match": true,
+      "trip_counts_exact_match": true,
+      "total_valid_trips": 9393,
+      "max_abs_diff": {
+        "total_revenue": 0.0,
+        "total_fare": 0.0,
+        "total_tip": 0.0,
+        "total_distance": 0.0,
+        "avg_total": 0.0,
+        "avg_fare": 0.0001,
+        "avg_tip": 0.0001,
+        "avg_distance": 0.0001
+      }
+    }
+  ],
+  "100k": [
+    {
+      "engine": "pyspark_df",
+      "passed": true,
+      "active_zones_ref": 223,
+      "active_zones_cand": 223,
+      "zones_match": true,
+      "trip_counts_exact_match": true,
+      "total_valid_trips": 95474,
+      "max_abs_diff": {
+        "total_revenue": 0.0,
+        "total_fare": 0.0,
+        "total_tip": 0.0,
+        "total_distance": 0.0,
+        "avg_total": 0.0,
+        "avg_fare": 0.0001,
+        "avg_tip": 0.0001,
+        "avg_distance": 0.0
+      }
+    },
+    {
+      "engine": "pyspark_rdd",
+      "passed": true,
+      "active_zones_ref": 223,
+      "active_zones_cand": 223,
+      "zones_match": true,
+      "trip_counts_exact_match": true,
+      "total_valid_trips": 95474,
+      "max_abs_diff": {
+        "total_revenue": 0.0,
+        "total_fare": 0.0,
+        "total_tip": 0.0,
+        "total_distance": 0.0,
+        "avg_total": 0.0,
+        "avg_fare": 0.0,
+        "avg_tip": 0.0001,
+        "avg_distance": 0.0001
+      }
+    },
+    {
+      "engine": "hadoop_streaming",
+      "passed": true,
+      "active_zones_ref": 223,
+      "active_zones_cand": 223,
+      "zones_match": true,
+      "trip_counts_exact_match": true,
+      "total_valid_trips": 95474,
+      "max_abs_diff": {
+        "total_revenue": 0.0,
+        "total_fare": 0.0,
+        "total_tip": 0.0,
+        "total_distance": 0.0,
+        "avg_total": 0.0001,
+        "avg_fare": 0.0001,
+        "avg_tip": 0.0001,
+        "avg_distance": 0.0001
+      }
+    }
+  ],
+  "500k": [
+    {
+      "engine": "pyspark_df",
+      "passed": true,
+      "active_zones_ref": 241,
+      "active_zones_cand": 241,
+      "zones_match": true,
+      "trip_counts_exact_match": true,
+      "total_valid_trips": 480794,
+      "max_abs_diff": {
+        "total_revenue": 0.0,
+        "total_fare": 0.0,
+        "total_tip": 0.0,
+        "total_distance": 0.0,
+        "avg_total": 0.0001,
+        "avg_fare": 0.0,
+        "avg_tip": 0.0001,
+        "avg_distance": 0.0001
+      }
+    },
+    {
+      "engine": "pyspark_rdd",
+      "passed": true,
+      "active_zones_ref": 241,
+      "active_zones_cand": 241,
+      "zones_match": true,
+      "trip_counts_exact_match": true,
+      "total_valid_trips": 480794,
+      "max_abs_diff": {
+        "total_revenue": 0.0,
+        "total_fare": 0.0,
+        "total_tip": 0.0,
+        "total_distance": 0.0,
+        "avg_total": 0.0001,
+        "avg_fare": 0.0,
+        "avg_tip": 0.0001,
+        "avg_distance": 0.0001
+      }
+    },
+    {
+      "engine": "hadoop_streaming",
+      "passed": true,
+      "active_zones_ref": 241,
+      "active_zones_cand": 241,
+      "zones_match": true,
+      "trip_counts_exact_match": true,
+      "total_valid_trips": 480794,
+      "max_abs_diff": {
+        "total_revenue": 0.0,
+        "total_fare": 0.0,
+        "total_tip": 0.0,
+        "total_distance": 0.0,
+        "avg_total": 0.0001,
+        "avg_fare": 0.0,
+        "avg_tip": 0.0001,
+        "avg_distance": 0.0001
+      }
+    }
+  ],
+  "1M": [
+    {
+      "engine": "pyspark_df",
+      "passed": true,
+      "active_zones_ref": 247,
+      "active_zones_cand": 247,
+      "zones_match": true,
+      "trip_counts_exact_match": true,
+      "total_valid_trips": 965363,
+      "max_abs_diff": {
+        "total_revenue": 0.0,
+        "total_fare": 0.0,
+        "total_tip": 0.0,
+        "total_distance": 0.0,
+        "avg_total": 0.0001,
+        "avg_fare": 0.0001,
+        "avg_tip": 0.0,
+        "avg_distance": 0.0001
+      }
+    },
+    {
+      "engine": "pyspark_rdd",
+      "passed": true,
+      "active_zones_ref": 247,
+      "active_zones_cand": 247,
+      "zones_match": true,
+      "trip_counts_exact_match": true,
+      "total_valid_trips": 965363,
+      "max_abs_diff": {
+        "total_revenue": 0.0,
+        "total_fare": 0.0,
+        "total_tip": 0.0,
+        "total_distance": 0.0,
+        "avg_total": 0.0,
+        "avg_fare": 0.0001,
+        "avg_tip": 0.0,
+        "avg_distance": 0.0001
+      }
+    },
+    {
+      "engine": "hadoop_streaming",
+      "passed": true,
+      "active_zones_ref": 247,
+      "active_zones_cand": 247,
+      "zones_match": true,
+      "trip_counts_exact_match": true,
+      "total_valid_trips": 965363,
+      "max_abs_diff": {
+        "total_revenue": 0.0,
+        "total_fare": 0.0,
+        "total_tip": 0.0,
+        "total_distance": 0.0,
+        "avg_total": 0.0001,
+        "avg_fare": 0.0001,
+        "avg_tip": 0.0001,
+        "avg_distance": 0.0001
+      }
+    }
+  ],
+  "full_3.48M": [
+    {
+      "engine": "pyspark_df",
+      "passed": true,
+      "active_zones_ref": 259,
+      "active_zones_cand": 259,
+      "zones_match": true,
+      "trip_counts_exact_match": true,
+      "total_valid_trips": 3253672,
+      "max_abs_diff": {
+        "total_revenue": 0.0,
+        "total_fare": 0.0,
+        "total_tip": 0.0,
+        "total_distance": 0.0,
+        "avg_total": 0.0,
+        "avg_fare": 0.0,
+        "avg_tip": 0.0,
+        "avg_distance": 0.0001
+      }
+    },
+    {
+      "engine": "pyspark_rdd",
+      "passed": true,
+      "active_zones_ref": 259,
+      "active_zones_cand": 259,
+      "zones_match": true,
+      "trip_counts_exact_match": true,
+      "total_valid_trips": 3253672,
+      "max_abs_diff": {
+        "total_revenue": 0.0,
+        "total_fare": 0.0,
+        "total_tip": 0.0,
+        "total_distance": 0.0,
+        "avg_total": 0.0001,
+        "avg_fare": 0.0,
+        "avg_tip": 0.0,
+        "avg_distance": 0.0
+      }
+    },
+    {
+      "engine": "hadoop_streaming",
+      "passed": true,
+      "active_zones_ref": 259,
+      "active_zones_cand": 259,
+      "zones_match": true,
+      "trip_counts_exact_match": true,
+      "total_valid_trips": 3253672,
+      "max_abs_diff": {
+        "total_revenue": 0.0,
+        "total_fare": 0.0,
+        "total_tip": 0.0,
+        "total_distance": 0.0,
+        "avg_total": 0.0,
+        "avg_fare": 0.0,
+        "avg_tip": 0.0,
+        "avg_distance": 0.0001
+      }
+    }
+  ]
+}

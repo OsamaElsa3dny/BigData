@@ -5,9 +5,11 @@ __pycache__/
 *.pyo
 .ipynb_checkpoints/
 
-# Large raw datasets (reproducible via scripts/01_download_and_verify.py)
+# Large raw datasets & benchmark slices (reproducible via scripts)
 data/raw/*.parquet
 data/raw/*.csv
+data/benchmarks/
+outputs/phase3/*/hadoop_mr_*
 
 # OS / editor artifacts
 .DS_Store
